@@ -1,0 +1,10 @@
+node_modules
+dist
+build
+.next
+coverage
+.dart_tool
+docs/PHILPZO-COMMERCE-MASTER-EXECUTION-PACKAGE.txt
+docs/api/openapi.json
+database/drizzle/migrations
+pnpm-lock.yaml

@@ -1,0 +1,1751 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "HealthController_getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "API process is alive"
+          }
+        },
+        "summary": "Liveness probe",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/ready": {
+      "get": {
+        "operationId": "HealthController_getReady",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "All core backing services are reachable"
+          },
+          "503": {
+            "description": "One or more backing services are unavailable"
+          }
+        },
+        "summary": "Readiness probe checking PostgreSQL/PostGIS and Redis",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Register customer, vendor, or delivery account (never admin)",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Authenticate with Argon2id credentials into a specific realm",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Rotate refresh token with reuse detection",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke current or all sessions for the authenticated user/realm",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/otp/request": {
+      "post": {
+        "operationId": "AuthController_requestOtp",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Request OTP challenge via configured provider adapter",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/otp/verify": {
+      "post": {
+        "operationId": "AuthController_verifyOtp",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Verify OTP challenge",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/recovery/confirm": {
+      "post": {
+        "operationId": "AuthController_confirmRecovery",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Reset password using verified recovery OTP and revoke sessions",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/admin/mfa/enrol": {
+      "post": {
+        "operationId": "AdminIdentityController_enrolMfa",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Enrol TOTP MFA for an authenticated admin user",
+        "tags": [
+          "Admin Identity & Governance"
+        ]
+      }
+    },
+    "/api/v1/admin/mfa/verify": {
+      "post": {
+        "operationId": "AdminIdentityController_verifyMfa",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify TOTP code and elevate admin session with mfaVerified=true",
+        "tags": [
+          "Admin Identity & Governance"
+        ]
+      }
+    },
+    "/api/v1/admin/audit-logs": {
+      "get": {
+        "operationId": "AdminIdentityController_listAuditLogs",
+        "parameters": [
+          {
+            "name": "action",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actorUserId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "vendorId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read append-only audit logs (MFA + admin:audit:read required)",
+        "tags": [
+          "Admin Identity & Governance"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{userId}/roles": {
+      "post": {
+        "operationId": "AdminIdentityController_assignRole",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Assign scoped RBAC/ABAC role to a user (MFA + audit enforced)",
+        "tags": [
+          "Admin Identity & Governance"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{userId}/lifecycle": {
+      "post": {
+        "operationId": "AdminIdentityController_updateLifecycle",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Suspend, activate, or deactivate a user account (revokes sessions)",
+        "tags": [
+          "Admin Identity & Governance"
+        ]
+      }
+    },
+    "/api/v1/admin/support/refund-policy-check": {
+      "post": {
+        "operationId": "AdminIdentityController_checkRefundAbac",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Evaluate ABAC refund approval ceiling for admin/support roles",
+        "tags": [
+          "Admin Identity & Governance"
+        ]
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "MeController_getMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Return authenticated principal profile and active realm scopes",
+        "tags": [
+          "Users"
+        ]
+      },
+      "patch": {
+        "operationId": "MeController_updateMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update own profile fields",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/vendor/tenants/{vendorId}/summary": {
+      "get": {
+        "operationId": "TenancyController_getVendorSummary",
+        "parameters": [
+          {
+            "name": "vendorId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Vendor-scoped tenant summary (IDOR protected)",
+        "tags": [
+          "Realm & Tenancy Isolation"
+        ]
+      }
+    },
+    "/api/v1/operations/locations/{locationId}/context": {
+      "get": {
+        "operationId": "TenancyController_getLocationContext",
+        "parameters": [
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Store/warehouse-scoped operations context (ABAC location protected)",
+        "tags": [
+          "Realm & Tenancy Isolation"
+        ]
+      }
+    },
+    "/api/v1/delivery/profile": {
+      "get": {
+        "operationId": "TenancyController_getDeliveryProfile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delivery-realm authenticated partner identity profile",
+        "tags": [
+          "Realm & Tenancy Isolation"
+        ]
+      }
+    },
+    "/api/v1/categories": {
+      "get": {
+        "operationId": "CatalogPublicController_listCategories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List active, non-regulated hierarchical catalog categories",
+        "tags": [
+          "Public Catalog"
+        ]
+      }
+    },
+    "/api/v1/categories/{slug}": {
+      "get": {
+        "operationId": "CatalogPublicController_getCategory",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get active, non-regulated category details and attribute schema",
+        "tags": [
+          "Public Catalog"
+        ]
+      }
+    },
+    "/api/v1/brands": {
+      "get": {
+        "operationId": "CatalogPublicController_listBrands",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List active catalog brands (with DEMO disclaimer where applicable)",
+        "tags": [
+          "Public Catalog"
+        ]
+      }
+    },
+    "/api/v1/products": {
+      "get": {
+        "operationId": "CatalogPublicController_listProducts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Browse, filter, search, and paginate approved public products",
+        "tags": [
+          "Public Catalog"
+        ]
+      }
+    },
+    "/api/v1/products/{slug}": {
+      "get": {
+        "operationId": "CatalogPublicController_getProduct",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get approved public product detail, variants, and approved media",
+        "tags": [
+          "Public Catalog"
+        ]
+      }
+    },
+    "/api/v1/catalog/media/{assetId}/content": {
+      "get": {
+        "operationId": "CatalogPublicController_getPublicMedia",
+        "parameters": [
+          {
+            "name": "assetId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Stream approved public catalog media safely from private object store",
+        "tags": [
+          "Public Catalog"
+        ]
+      }
+    },
+    "/api/v1/catalog/categories": {
+      "post": {
+        "operationId": "CatalogAuthoringController_createCategory",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a configurable catalog category (Admin + MFA)",
+        "tags": [
+          "Catalog Authoring & Media"
+        ]
+      }
+    },
+    "/api/v1/catalog/brands": {
+      "post": {
+        "operationId": "CatalogAuthoringController_createBrand",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a catalog brand (Admin + MFA)",
+        "tags": [
+          "Catalog Authoring & Media"
+        ]
+      }
+    },
+    "/api/v1/catalog/products": {
+      "post": {
+        "operationId": "CatalogAuthoringController_createProduct",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a master product + variants in DRAFT state",
+        "tags": [
+          "Catalog Authoring & Media"
+        ]
+      }
+    },
+    "/api/v1/catalog/products/{id}": {
+      "patch": {
+        "operationId": "CatalogAuthoringController_updateProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a product (post-approval edits trigger re-review)",
+        "tags": [
+          "Catalog Authoring & Media"
+        ]
+      }
+    },
+    "/api/v1/catalog/products/{id}/submit": {
+      "post": {
+        "operationId": "CatalogAuthoringController_submitProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit DRAFT or REJECTED product for moderation review",
+        "tags": [
+          "Catalog Authoring & Media"
+        ]
+      }
+    },
+    "/api/v1/catalog/media/presign": {
+      "post": {
+        "operationId": "CatalogAuthoringController_presignMedia",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Authorize and presign private S3 media upload with provenance",
+        "tags": [
+          "Catalog Authoring & Media"
+        ]
+      }
+    },
+    "/api/v1/catalog/media/{assetId}/upload": {
+      "put": {
+        "operationId": "CatalogAuthoringController_uploadMediaBinary",
+        "parameters": [
+          {
+            "name": "assetId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload image binary via API with magic-byte & size validation",
+        "tags": [
+          "Catalog Authoring & Media"
+        ]
+      }
+    },
+    "/api/v1/catalog/media/{assetId}/complete": {
+      "post": {
+        "operationId": "CatalogAuthoringController_completeMediaUpload",
+        "parameters": [
+          {
+            "name": "assetId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify presigned S3 upload magic bytes and checksum",
+        "tags": [
+          "Catalog Authoring & Media"
+        ]
+      }
+    },
+    "/api/v1/admin/catalog/review-queue": {
+      "get": {
+        "operationId": "CatalogModerationController_getReviewQueue",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List catalog items pending moderation review (MFA enforced)",
+        "tags": [
+          "Admin Catalog Moderation"
+        ]
+      }
+    },
+    "/api/v1/admin/catalog/{id}": {
+      "get": {
+        "operationId": "CatalogModerationController_getDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get full product, variants, media, validation & moderation history",
+        "tags": [
+          "Admin Catalog Moderation"
+        ]
+      }
+    },
+    "/api/v1/admin/catalog/{id}/decision": {
+      "post": {
+        "operationId": "CatalogModerationController_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve, reject, request changes, or archive a catalog product",
+        "tags": [
+          "Admin Catalog Moderation"
+        ]
+      }
+    },
+    "/api/v1/admin/catalog/media/{assetId}/content": {
+      "get": {
+        "operationId": "CatalogModerationController_getAdminMedia",
+        "parameters": [
+          {
+            "name": "assetId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Preview uploaded (including unapproved) media for moderation review",
+        "tags": [
+          "Admin Catalog Moderation"
+        ]
+      }
+    },
+    "/api/v1/admin/catalog/search/rebuild": {
+      "post": {
+        "operationId": "CatalogModerationController_rebuildSearch",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rebuild search index strictly from approved public products",
+        "tags": [
+          "Admin Catalog Moderation"
+        ]
+      }
+    },
+    "/api/v1/vendor/dashboard": {
+      "get": {
+        "operationId": "VendorApplicationsController_getDashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get authenticated vendor tenant dashboard summary",
+        "tags": [
+          "Vendor Applications & KYC"
+        ]
+      }
+    },
+    "/api/v1/vendor/profile": {
+      "get": {
+        "operationId": "VendorApplicationsController_getProfile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get own scoped vendor profile",
+        "tags": [
+          "Vendor Applications & KYC"
+        ]
+      },
+      "patch": {
+        "operationId": "VendorApplicationsController_updateProfile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update permitted vendor store profile fields",
+        "tags": [
+          "Vendor Applications & KYC"
+        ]
+      }
+    },
+    "/api/v1/vendor/applications/me": {
+      "get": {
+        "operationId": "VendorApplicationsController_getMyApplication",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Retrieve own vendor application, KYC metadata, and history",
+        "tags": [
+          "Vendor Applications & KYC"
+        ]
+      }
+    },
+    "/api/v1/vendor/applications": {
+      "post": {
+        "operationId": "VendorApplicationsController_createApplication",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a draft vendor onboarding application",
+        "tags": [
+          "Vendor Applications & KYC"
+        ]
+      }
+    },
+    "/api/v1/vendor/applications/{applicationId}": {
+      "patch": {
+        "operationId": "VendorApplicationsController_updateApplication",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update draft or requested-changes vendor application",
+        "tags": [
+          "Vendor Applications & KYC"
+        ]
+      }
+    },
+    "/api/v1/vendor/applications/{applicationId}/submit": {
+      "post": {
+        "operationId": "VendorApplicationsController_submitApplication",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit or resubmit vendor application with private KYC documents",
+        "tags": [
+          "Vendor Applications & KYC"
+        ]
+      }
+    },
+    "/api/v1/vendor/applications/{applicationId}/kyc/presign": {
+      "post": {
+        "operationId": "VendorApplicationsController_presignKycDocument",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Presign private S3 upload for a KYC document",
+        "tags": [
+          "Vendor Applications & KYC"
+        ]
+      }
+    },
+    "/api/v1/vendor/applications/kyc/{documentId}/upload": {
+      "put": {
+        "operationId": "VendorApplicationsController_uploadKycBinary",
+        "parameters": [
+          {
+            "name": "documentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Direct API binary KYC upload with magic-byte & size checks",
+        "tags": [
+          "Vendor Applications & KYC"
+        ]
+      }
+    },
+    "/api/v1/vendor/applications/kyc/{documentId}/complete": {
+      "post": {
+        "operationId": "VendorApplicationsController_completeKycUpload",
+        "parameters": [
+          {
+            "name": "documentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify presigned KYC upload against private object storage",
+        "tags": [
+          "Vendor Applications & KYC"
+        ]
+      }
+    },
+    "/api/v1/vendor/applications/kyc/{documentId}/content": {
+      "get": {
+        "operationId": "VendorApplicationsController_streamOwnKycDocument",
+        "parameters": [
+          {
+            "name": "documentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Authorize and stream own private KYC document",
+        "tags": [
+          "Vendor Applications & KYC"
+        ]
+      }
+    },
+    "/api/v1/vendor/memberships": {
+      "get": {
+        "operationId": "VendorStaffController_listMemberships",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List scoped vendor staff memberships",
+        "tags": [
+          "Vendor Staff & Memberships"
+        ]
+      },
+      "post": {
+        "operationId": "VendorStaffController_inviteStaff",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Invite or attach scoped staff member to vendor tenant",
+        "tags": [
+          "Vendor Staff & Memberships"
+        ]
+      }
+    },
+    "/api/v1/vendor/memberships/{membershipId}": {
+      "patch": {
+        "operationId": "VendorStaffController_updateMembership",
+        "parameters": [
+          {
+            "name": "membershipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update vendor staff role or ACTIVE/SUSPENDED status",
+        "tags": [
+          "Vendor Staff & Memberships"
+        ]
+      },
+      "delete": {
+        "operationId": "VendorStaffController_revokeMembership",
+        "parameters": [
+          {
+            "name": "membershipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke vendor staff membership and active scoped role immediately",
+        "tags": [
+          "Vendor Staff & Memberships"
+        ]
+      }
+    },
+    "/api/v1/vendor/offers": {
+      "get": {
+        "operationId": "VendorOffersController_listOffers",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List vendor tenant offers (scoped)",
+        "tags": [
+          "Vendor Offers"
+        ]
+      },
+      "post": {
+        "operationId": "VendorOffersController_createOffer",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a vendor offer against an approved master product variant",
+        "tags": [
+          "Vendor Offers"
+        ]
+      }
+    },
+    "/api/v1/vendor/offers/{offerId}": {
+      "get": {
+        "operationId": "VendorOffersController_getOffer",
+        "parameters": [
+          {
+            "name": "offerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get vendor offer detail & moderation history",
+        "tags": [
+          "Vendor Offers"
+        ]
+      },
+      "patch": {
+        "operationId": "VendorOffersController_updateOffer",
+        "parameters": [
+          {
+            "name": "offerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update vendor offer (commercial edits on approved offers trigger re-review)",
+        "tags": [
+          "Vendor Offers"
+        ]
+      }
+    },
+    "/api/v1/vendor/offers/{offerId}/submit": {
+      "post": {
+        "operationId": "VendorOffersController_submitOffer",
+        "parameters": [
+          {
+            "name": "offerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit draft/rejected/needs-changes vendor offer for moderation",
+        "tags": [
+          "Vendor Offers"
+        ]
+      }
+    },
+    "/api/v1/admin/vendors": {
+      "get": {
+        "operationId": "AdminVendorsController_listVendors",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List vendor profiles for lifecycle administration (Admin + MFA)",
+        "tags": [
+          "Admin Vendor KYC & Offer Moderation"
+        ]
+      }
+    },
+    "/api/v1/admin/vendors/applications": {
+      "get": {
+        "operationId": "AdminVendorsController_listApplications",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List vendor onboarding applications queue (Admin + MFA)",
+        "tags": [
+          "Admin Vendor KYC & Offer Moderation"
+        ]
+      }
+    },
+    "/api/v1/admin/vendors/applications/{id}": {
+      "get": {
+        "operationId": "AdminVendorsController_getApplicationDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get vendor application detail, private KYC metadata & history",
+        "tags": [
+          "Admin Vendor KYC & Offer Moderation"
+        ]
+      }
+    },
+    "/api/v1/admin/vendors/applications/{id}/decision": {
+      "post": {
+        "operationId": "AdminVendorsController_decideApplication",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Move to UNDER_REVIEW, APPROVE, REJECT, or REQUEST_CHANGES on vendor application",
+        "tags": [
+          "Admin Vendor KYC & Offer Moderation"
+        ]
+      }
+    },
+    "/api/v1/admin/vendors/kyc/{documentId}/decision": {
+      "post": {
+        "operationId": "AdminVendorsController_decideKycDocument",
+        "parameters": [
+          {
+            "name": "documentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record internal KYC document review decision",
+        "tags": [
+          "Admin Vendor KYC & Offer Moderation"
+        ]
+      }
+    },
+    "/api/v1/admin/vendors/kyc/{documentId}/content": {
+      "get": {
+        "operationId": "AdminVendorsController_getKycContent",
+        "parameters": [
+          {
+            "name": "documentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stream private KYC document for MFA-verified admin review",
+        "tags": [
+          "Admin Vendor KYC & Offer Moderation"
+        ]
+      }
+    },
+    "/api/v1/admin/vendors/offers/review-queue": {
+      "get": {
+        "operationId": "AdminVendorsController_listOfferQueue",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List vendor offers queue for moderation (Admin + MFA)",
+        "tags": [
+          "Admin Vendor KYC & Offer Moderation"
+        ]
+      }
+    },
+    "/api/v1/admin/vendors/offers/{offerId}": {
+      "get": {
+        "operationId": "AdminVendorsController_getOfferDetail",
+        "parameters": [
+          {
+            "name": "offerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get vendor offer detail & moderation history",
+        "tags": [
+          "Admin Vendor KYC & Offer Moderation"
+        ]
+      }
+    },
+    "/api/v1/admin/vendors/offers/{offerId}/decision": {
+      "post": {
+        "operationId": "AdminVendorsController_decideOffer",
+        "parameters": [
+          {
+            "name": "offerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve, reject, or request changes on a vendor offer",
+        "tags": [
+          "Admin Vendor KYC & Offer Moderation"
+        ]
+      }
+    },
+    "/api/v1/admin/vendors/{vendorId}/suspend": {
+      "post": {
+        "operationId": "AdminVendorsController_suspendVendor",
+        "parameters": [
+          {
+            "name": "vendorId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Suspend an approved vendor with mandatory reason and audit",
+        "tags": [
+          "Admin Vendor KYC & Offer Moderation"
+        ]
+      }
+    },
+    "/api/v1/admin/vendors/{vendorId}/reactivate": {
+      "post": {
+        "operationId": "AdminVendorsController_reactivateVendor",
+        "parameters": [
+          {
+            "name": "vendorId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reactivate a suspended vendor with approved KYC",
+        "tags": [
+          "Admin Vendor KYC & Offer Moderation"
+        ]
+      }
+    },
+    "/api/v1/variants/{variantId}/offers": {
+      "get": {
+        "operationId": "VendorPublicController_listVariantOffers",
+        "parameters": [
+          {
+            "name": "variantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List eligible approved vendor offers for a master product variant with deterministic ranking explanation",
+        "tags": [
+          "Public Offer Comparison"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "PHILPZO Commerce API",
+    "description": "PHILPZO Commerce Modular Monolith REST API (/api/v1)",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {}
+  }
+}

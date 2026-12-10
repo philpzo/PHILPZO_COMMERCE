@@ -1,0 +1,1562 @@
+PHILPZO
+COMMERCE
+MASTER DEVELOPMENT & ANTIGRAVITY EXECUTION PACKAGE
+THINK BEYOND. CREATE BEYOND.
+Prepared for Google Antigravity | India-first | INR | Engineering specification
+Product owner/developer: PHILPZO | Founder and Proprietor: Sujan S
+Document control and how to use this package
+Purpose: convert the supplied Hybrid Commerce Platform blueprint and the PHILPZO-specific instructions into a practical, approval-gated engineering execution package. This document is intended to be saved with the Antigravity project and used one module prompt at a time.
+| Tag   | Meaning   |
+| [SOURCE]   | Explicitly present in the supplied nine-page blueprint.   |
+| [PHILPZO]   | Confirmed by the product owner in the current instructions.   |
+| [ASSUMPTION]   | Safe provisional engineering assumption; record and revisit.   |
+| [DECISION REQUIRED]   | Owner must approve before production or irreversible design choice.   |
+| [EXTERNAL DEPENDENCY]   | Requires paid account, credentials, vendor contract, provider approval or infrastructure.   |
+| [LEGAL REVIEW]   | Requires qualified Indian legal/tax/compliance review.   |
+Operating sequence: create/open one Antigravity workspace and repository; paste Prompt 0; review its discovery report; approve; then paste the next numbered prompt. After every module, inspect evidence and tests. Do not paste the next prompt until the previous module is accepted. The approval phrase is exactly: APPROVED – START NEXT MODULE.
+Reality boundary: the requested ecosystem is multi-year, multi-team in real commercial conditions. The roadmap produces a tested product foundation and vertical slices; it does not manufacture vendors, logistics coverage, regulatory approvals, merchant accounts, real catalog rights, or production readiness.
+1. Project overview
+| Field   | Confirmed value   |
+| Company   | PHILPZO   |
+| Tagline   | THINK BEYOND. CREATE BEYOND.   |
+| Founder / Proprietor   | Sujan S   |
+| Product working name   | PHILPZO Commerce   |
+| Category   | Enterprise hybrid multi-vendor e-commerce and quick-commerce ecosystem   |
+| Initial market   | India   |
+| Currency   | INR (₹)   |
+| Product ownership   | PHILPZO owns and develops the software product   |
+| Status   | Development project; no commercial deployment or customer/vendor claims assumed   |
+Vision: a trusted, original-brand commerce platform where independent sellers, local stores and brands can reach customers through standard shipping or fast local delivery, with transparent pricing, reliable fulfilment and fair seller economics.
+Three combined models: (1) multi-category marketplace e-commerce with standard shipping; (2) multiple vendor offers on a shared product detail page ranked by transparent factors; (3) hyperlocal store/dark-store fulfilment with local delivery partners. One checkout may span vendors and fulfilment modes. Internally split the customer order into vendor orders and fulfilment orders, each with independent state, return and payout accounting.
+2. Source document analysis and preservation
+The supplied DOCX is nine pages. It contains Part A sections 1–10: executive overview; vision/objectives/success metrics; launch tiers; business model and money flow; stakeholders and roles; assumptions/decisions; modular-monolith rationale; technology stack; system architecture; bounded contexts. The file does not contain the referenced section 19 testing plan, section 20 roadmap, or the promised Part B Antigravity prompt. These have been engineered as extensions in this package, not represented as source text.
+2.1 Preserved source requirements
+Marketplace + multi-vendor offer competition + hyperlocal quick commerce; single mixed-mode/multi-vendor checkout.
+Parent order split into vendor-level and fulfilment-level orders with separate lifecycles, payouts and returns.
+Five product families: customer web/PWA/mobile; vendor portal; admin console; delivery app; warehouse/store portal.
+Secure auditable transaction core: catalog, cart, checkout, payment, order, fulfilment, refund and settlement.
+Capacity-aware delivery promise; never hard-code a universal 10-minute promise.
+Demo data clearly labelled; live vendor catalog authorised.
+Tier 1 core: auth/RBAC, catalog, vendor onboarding/KYC workflow, offers, inventory, cart/checkout, Razorpay adapter, order splitting, vendor order management, one courier aggregator adapter, returns/refunds, commissions/ledger/settlements, core admin, notifications, reviews, coupons, audit logs.
+Tier 2: stores/zones, quick-commerce serviceability/order, delivery app, warehouse portal, customer Android/iOS, loyalty/referral, sponsored listings, analytics dashboards.
+Tier 3: recommendations, semantic search, forecasting, fraud scoring, support chatbot/ticket classification, campaigns, multilingual/voice search, seller subscriptions, B2B, memberships, international expansion.
+Revenue model: vendor commission with category/vendor/campaign overrides and caps; gateway fee pass-through; delivery/handling fees; optional closing fee; later ads, subscriptions, memberships, logistics partnerships and B2B.
+Marketplace funds flow: customer pays platform via gateway; vendor payable is a liability net of commissions/fees/tax; settlement after delivery/return hold; refunds/penalties/chargebacks offset future payouts; immutable double-entry ledger.
+Worked example preserved: item A ₹1,000 at 10% commission gives ₹900 vendor payable; item B ₹500 at 6% gives ₹470 vendor payable; total commission ₹130; customer delivery fee ₹40; if B is returned, refund ₹500 and reverse vendor payable and commission according to policy.
+Roles: customer, vendor owner, vendor staff, store manager, warehouse staff, delivery partner, super admin, marketplace admin, finance admin, support agent, catalog moderator, fraud analyst, read-only auditor.
+India first, INR, GST; English now, Hindi/Tamil later; modular monolith; Flutter customer/delivery apps; AWS Mumbai preferred; Razorpay primary adapter; one courier aggregator adapter; maps adapter with OSM/OSRM local option; single-city quick commerce assumption; COD with limits/risk; regulated goods disabled by default.
+Module boundaries: identity, catalog, offers/pricing, inventory, cart/checkout, orders, payments/ledger, fulfilment, shipping, quick commerce, delivery partners, promotions, reviews/Q&A, notifications, support, analytics, admin/audit.
+2.2 Source success metrics (suggested, not guaranteed)
+| Area   | Metric   | Source target   |
+| Reliability   | Checkout success excluding customer abandonment   | >98%   |
+| Payments   | Unreconciled payment-to-order mismatches after T+1   | 0   |
+| Fulfilment   | Vendor acceptance within SLA   | >90%   |
+| Quick commerce   | On-time delivery against displayed promise   | >90%   |
+| Catalog   | Live SKUs with verified images and attributes   | >95%   |
+| Performance   | Product page p95 server time   | <300 ms   |
+| Security   | Critical/high vulnerabilities open at launch   | 0   |
+These are target thresholds for operational measurement, not values to display in demo dashboards. Define denominator, time window, exclusion rules and source events before reporting them.
+2.3 PHILPZO-specific additions
+Replace placeholder NexaBazaar with PHILPZO Commerce throughout.
+Use confirmed PHILPZO identity and palette, but make the shopping UI independent and product-focused.
+Do not assert company registration, customer base, revenue, vendor partnerships, investors or commercial launch.
+Use a staged, affordable local-first build. Keep cloud, payments, SMS, maps and courier integrations behind adapters until credentials/contracts exist.
+Treat the customer experience as one coherent product while separating vendor, admin, delivery and warehouse workspaces by authorization realm.
+3. Product requirements and roles
+3.1 Customer experience
+Guest browsing; account creation/login; profile; saved addresses; location/serviceability selection; consent/preferences.
+Category navigation; search, filters, sorting, product detail, variant selection, seller/offer comparison and seller quality indicators.
+Cart across multiple vendors and both fulfilment modes; server-calculated prices, fees, taxes and delivery promises; coupon application; checkout review.
+Payment options via configured gateway and eligible COD; order confirmation; parent order with vendor/fulfilment sub-orders; live status and tracking.
+Cancel eligible items/sub-orders; return/refund requests with reason/evidence; refund status; verified reviews and Q&A; support tickets.
+Responsive web/PWA and Flutter mobile clients. No false live tracking: show last-updated timestamps and honest unavailable states.
+3.2 Vendor experience
+Application/onboarding workflow; business/KYC documents and review status; no false approval.
+Vendor profile, staff invitations and scoped permissions; catalog mapping/product submissions; offer pricing and availability.
+Location-scoped inventory; order acceptance/rejection with reason and SLA; pick/pack/dispatch where relevant; returns handling.
+Sales, commissions, deductions, payable and settlement statements; downloadable reports; support and dispute workflows.
+Vendor data isolation at API and database query/service boundaries; no cross-vendor leakage.
+3.3 Admin, finance, support, fraud and audit
+Super Admin with MFA and audited role management; marketplace operations; catalog moderation; vendor/KYC review; order intervention.
+Finance role for refund approvals, commission configuration, settlement batches, reconciliation and tax reports.
+Support agent sees minimum required customer/order information and has bounded refund authority.
+Fraud analyst queues, risk flags, holds and reasoned decisions; no opaque automated irreversible action.
+Catalog moderator approves/rejects product and media submissions; read-only auditor can inspect append-only audit/report records.
+Feature flags, configuration with effective dates, operational dashboards sourced from real events and aggregates.
+3.4 Store, warehouse and delivery
+Store manager: store hours, pick waves, substitutions policy, packing, handover and local inventory.
+Warehouse staff: receiving, put-away, transfers, cycle counts, batches/expiry where applicable, discrepancy handling.
+Delivery partner: profile/KYC status, shift availability, assignment accept/decline, pickup/drop proof, navigation handoff, delivery confirmation and earnings.
+Location pings are consented, purpose-limited, access-controlled, retention-limited and not collected off shift.
+Dispatch assignment uses capacity, distance, SLA, eligibility and fairness; reassignment and exception flows are auditable.
+3.5 Product taxonomy
+Build a configurable category tree rather than hard-coding a small list. Seed only clearly marked demonstration categories such as Electronics, Fashion, Home & Kitchen, Beauty & Personal Care, Grocery, Books & Stationery, Sports & Outdoors, Toys, Pet Supplies and Daily Essentials. Regulated/restricted categories must remain disabled until legal review, licensing and operational controls are approved.
+4. Business, pricing and financial rules
+Store money as integer paise (₹1 = 100 paise). Never use floating-point for financial arithmetic.
+Every quote is server-generated and versioned; checkout stores immutable line snapshots for product, seller, offer, quantity, tax basis, discount, fee, commission and fulfilment promise.
+Commission policy is effective-dated and configurable by category, vendor and campaign, with optional minimum/maximum caps. Never hard-code tax percentages.
+Gateway collection, refunds, chargebacks, COD remittance, gateway fee allocation, delivery fee and settlement must reconcile independently.
+Use immutable double-entry ledger transactions with balanced debit/credit postings. Corrections use reversal entries; never edit or delete posted entries.
+Settlement eligibility depends on delivery confirmation, configured return window/hold and risk/legal holds. Batch has itemised lines, status, payout reference and reconciliation.
+Tax model must support GST/TCS/TDS configuration and reporting only after CA/legal confirmation. Tax tables effective-dated; tax rates and applicability are not invented here.
+COD eligibility by category, value cap, geography, vendor and risk score is configurable and disabled until policy approval.
+Sponsored listings, ads, subscriptions, premium membership and B2B are later-tier features, not launch assumptions.
+5. Final architecture
+Architecture decision: modular monolith first. One NestJS deployable, strict module ownership, private persistence boundaries, service interfaces and domain events. Cross-module events use a transactional outbox. A module must not read another module's tables directly. Extract services only for independently scaling workload, separate release cadence/team ownership or reliability isolation.
+flowchart TB
+  subgraph Clients
+    CW[Customer Next.js Web + PWA]
+    CM[Customer Flutter Android/iOS]
+    VP[Vendor Portal]
+    AC[Admin Console]
+    DP[Delivery Flutter Android/iOS]
+    WH[Warehouse and Store Portal]
+  end
+  Edge[CDN + WAF + Load Balancer]
+  API[NestJS REST API + OpenAPI]
+  subgraph Domains[NestJS Modular Monolith]
+    IAM[Identity / RBAC / MFA]
+    CAT[Catalog / Media / Moderation]
+    OFF[Offers / Pricing]
+    INV[Inventory / Reservations]
+    CART[Cart / Checkout]
+    ORD[Parent + Vendor + Fulfilment Orders]
+    PAY[Payment Adapter / Ledger / Refunds / Settlements]
+    FUL[Fulfilment Router]
+    SHIP[Courier Adapter]
+    QC[Stores / Zones / Capacity / Promise]
+    DEL[Delivery Assignments]
+    PROMO[Coupons / Loyalty]
+    REV[Reviews / Q&A]
+    NOTIF[Notifications]
+    SUP[Support / Disputes]
+    ADM[Admin / Audit / Flags]
+    ANA[Analytics Read Models]
+  end
+  PG[(PostgreSQL 16 + PostGIS)]
+  REDIS[(Redis + BullMQ)]
+  SEARCH[(Meilisearch / OpenSearch)]
+  OBJ[(S3-compatible media)]
+  PAYEXT[Razorpay / future Cashfree, PayU]
+  COURIER[Courier provider]
+  MAPS[Maps provider / OSM-OSRM dev]
+  MSG[Email / SMS / Push providers]
+  Clients --> Edge --> API --> Domains
+  Domains --> PG
+  Domains --> REDIS
+  CAT --> OBJ
+  CAT --> SEARCH
+  PAY <--> PAYEXT
+  SHIP <--> COURIER
+  QC --> MAPS
+  NOTIF --> MSG
+5.1 Frontend and mobile architecture
+Next.js apps: customer storefront, vendor portal, admin console, warehouse/store portal. Shared packages for tokens, accessible components, API client, validation and generated OpenAPI types.
+Customer web uses SSR/SEO for public catalog pages; authenticated account/order sections use protected routes and server authorization.
+PWA adds installability and resilient read-only browsing where feasible; never claim offline checkout/payment unless fully designed and tested.
+Flutter customer and delivery apps are separate app targets/packages or clearly separated apps in the monorepo; share only appropriate domain/network/design utilities.
+Mobile secure token storage, deep links, push notifications, location permission rationale, background location only during active delivery duty and platform-specific permission handling.
+5.2 Backend and data architecture
+NestJS modules expose application services and explicit public interfaces; controllers remain thin; domain logic stays out of controllers.
+PostgreSQL owns transaction truth; PostGIS supports zone containment and nearest eligible store; JSONB only for genuinely variable product attributes.
+Redis is disposable cache/queue state, never financial or inventory source of truth.
+BullMQ jobs are retryable and idempotent; dead-letter/failed-job visibility and replay procedure required.
+Transactional outbox is written in same DB transaction as business state; publisher retries safely; consumers deduplicate event IDs.
+Search index and analytics are projections; rebuildable from canonical records/events.
+5.3 API, auth and financial architecture
+Versioned REST /api/v1 with OpenAPI contract; WebSocket or SSE for tracking only when needed. GraphQL only after a concrete need and decision.
+Distinct auth realms/claims for customer, vendor, admin, delivery; vendor_id/store_id scoping is enforced on server, not UI alone.
+Argon2id password hashing; short-lived JWT access; rotating refresh tokens with reuse detection/revocation; OTP via provider adapter; admin MFA mandatory.
+Webhook raw-body signature verification, timestamp/replay checks, idempotent processing, durable inbox/event record and reconciliation jobs.
+Financial journal has immutable balanced entries; accounting periods, currency, source reference, idempotency and reversals. No mutable vendor balance column as authority.
+5.4 Infrastructure
+Local: Docker Compose for PostgreSQL/PostGIS, Redis, MinIO or compatible object store, optional Meilisearch, mail catcher and test services.
+Cloud target: AWS ap-south-1, ECS Fargate, RDS PostgreSQL, ElastiCache Redis, S3, CloudFront, WAF, Secrets Manager, CloudWatch/OTel. Terraform and GitHub Actions.
+Use staging before production, separate credentials/accounts, least privilege, private subnets, TLS, backups, restore tests and deployment rollback.
+Do not add Kafka, Kubernetes, service mesh, multi-region active-active or a graph DB at launch.
+6. Technology decisions and unresolved choices
+| Layer   | Baseline   | Decision notes   |
+| Web   | Next.js, React, TypeScript   | Separate storefront/vendor/admin/warehouse experiences.   |
+| UI   | Tailwind, Radix, Storybook   | Original tokens and accessible components.   |
+| Client data   | TanStack Query, Zustand, RHF, Zod   | Use server state vs transient UI state appropriately.   |
+| Mobile   | Flutter/Dart   | Customer and delivery apps for Android/iOS.   |
+| Backend   | NestJS/Node/TypeScript   | Single modular monolith.   |
+| DB   | PostgreSQL 16 + PostGIS   | Transactional source of truth.   |
+| ORM   | Prisma OR Drizzle   | [DECISION REQUIRED] choose after repo inspection; use reviewed SQL for extensions/indexes.   |
+| Cache/jobs   | Redis + BullMQ   | Idempotent jobs, retries, observability.   |
+| Search   | Meilisearch dev; OpenSearch scale   | Adapter/index projection.   |
+| Storage   | S3 compatible + CDN   | Signed uploads, validation, transformations.   |
+| Payments   | Razorpay adapter   | [EXTERNAL DEPENDENCY] no merchant approval assumed.   |
+| Shipping   | Courier adapter   | [EXTERNAL DEPENDENCY] no contract assumed.   |
+| Maps   | OSM/OSRM dev; Google Maps optional production   | [EXTERNAL DEPENDENCY] billing/terms review.   |
+| Cloud   | AWS ECS Fargate ap-south-1   | [DECISION REQUIRED] before production.   |
+| Observability   | OTel, Prometheus, Grafana, Sentry   | Secrets and PII scrubbing.   |
+| Testing   | Vitest/Jest, Supertest, Playwright, k6, Flutter, Testcontainers   | Layered quality gates.   |
+7. Monorepo structure
+philpzo-commerce/
+  apps/
+    customer-web/             # Next.js storefront + PWA
+    vendor-portal/             # vendor workspace
+    admin-console/             # platform operations and finance/admin UI
+    operations-portal/         # warehouse and store manager workflows
+    customer-mobile/           # Flutter customer Android/iOS
+    delivery-mobile/           # Flutter delivery Android/iOS
+    api/                       # NestJS modular monolith
+  packages/
+    design-tokens/             # PHILPZO Commerce tokens, themes
+    ui-web/                    # accessible shared web components
+    api-client/                # generated typed REST client
+    contracts/                 # shared schemas/contracts where appropriate
+    config/                    # lint, tsconfig, formatting
+    observability/             # common logging/tracing conventions
+  database/
+    prisma-or-drizzle/         # chosen ORM schema and migrations
+    sql/                       # reviewed PostGIS/index/constraint SQL
+    seeds/                     # demo-only fixtures, labelled
+  docs/
+    product/                   # requirements, workflows, roles
+    architecture/              # diagrams and ADRs
+    api/                       # OpenAPI exports
+    runbooks/                  # deploy, restore, incident, reconciliation
+    decisions/                 # decision register
+    modules/                   # completion reports/evidence
+  infra/
+    docker/                    # local Dockerfiles/compose
+    terraform/                 # cloud infrastructure
+    github/                    # CI workflows
+    monitoring/                # dashboards/alerts
+  tests/
+    e2e/                       # cross-app workflows
+    performance/               # k6 scripts
+    fixtures/                  # synthetic fixtures
+  scripts/
+  .github/workflows/
+  .env.example
+  README.md
+  SECURITY.md
+  CONTRIBUTING.md
+  CODEOWNERS
+The precise workspace tooling (pnpm/Nx/Turborepo or Flutter workspace arrangement) is selected after repository inspection. Avoid introducing a monorepo orchestrator unless it materially improves builds and dependency boundaries.
+8. Database specification
+Use UUID primary keys (or the repository's consistent chosen strategy), created_at/updated_at UTC timestamps, soft deletion only for appropriate user-facing records, and append-only records for audit and finance. Every tenant-owned table includes vendor/store/warehouse ownership or derives it through a constrained relationship. All financial values are integer paise.
+| Domain / entity   | Key fields and constraints   |
+| users   | id, email/phone unique normalized, password_hash, status, verified_at, created_at   |
+| auth_sessions / refresh_tokens   | user_id, token_hash, family_id, expires_at, revoked_at, device metadata; rotate and detect reuse   |
+| roles / permissions / user_role_assignments   | realm, role key, permission key, scoped resource; unique assignments; admin MFA policy   |
+| vendors / vendor_memberships   | legal/display identity, onboarding_status, KYC state, payout profile reference; membership role/scope   |
+| vendor_documents   | vendor_id, document_type, object_key, status, reviewer, expiry; private storage   |
+| stores / warehouses   | vendor_id nullable for platform-operated sites, address, PostGIS point, hours, active status   |
+| categories / brands / products   | hierarchy, slug unique, moderation status, attributes schema   |
+| product_variants / media_assets   | product_id, SKU, attributes, image object key, rights/source metadata, moderation state   |
+| vendor_offers   | vendor_id, variant_id, price_paise, compare_at, status, effective dates, seller score inputs   |
+| offer_price_history   | offer_id, price_paise, changed_by, effective_at; append-only   |
+| inventory_balances   | location_id, variant_id, on_hand, reserved, safety_stock; unique location+variant; derived under lock   |
+| inventory_movements   | location, variant, quantity delta, reason, source ref, actor; append-only   |
+| inventory_reservations   | checkout/order line, location, quantity, expires_at, status; idempotent reservation   |
+| carts / cart_items   | customer_id, offer_id, quantity, selected fulfilment hint; quote never trusted from client   |
+| checkout_sessions / quote_lines   | price/fee/tax snapshots, expiry, idempotency key, address/serviceability snapshot   |
+| orders / vendor_orders / fulfilment_orders   | parent order, vendor child, fulfilment child, state, currency, address/promise snapshots   |
+| order_items   | offer/product snapshots, vendor, quantity, amounts, tax/discount/commission snapshots   |
+| payment_intents / payment_attempts   | order_id, gateway, gateway_order_id, amount_paise, status, idempotency   |
+| webhook_inbox   | provider event id unique, signature result, raw payload encrypted/redacted, processing state   |
+| refunds   | payment/order/item refs, amount, reason, provider ref, status, idempotency   |
+| ledger_accounts / ledger_transactions / ledger_entries   | account code, transaction ref, debit/credit paise, currency; transaction balanced and immutable   |
+| commission_rules / tax_rules   | scope, rate/amount config, effective_from/to, approval and legal basis; no invented statutory rate   |
+| settlement_batches / settlement_lines   | vendor, eligible ledger refs, deductions, net amount, payout reference/status   |
+| shipments / tracking_events   | courier adapter, AWB, NDR, event timestamp, source, dedupe key   |
+| quick_commerce_zones / zone_capacity   | PostGIS polygon, operating hours, capacity, cutoffs, serviceability   |
+| delivery_profiles / shifts / assignments / location_pings   | KYC status, duty windows, assignment state, location retention metadata   |
+| coupons / campaigns / redemptions   | rules, budget caps, stackability, effective dates, per-user limits   |
+| reviews / questions / answers   | order_item verified purchase reference, moderation, unique review policy   |
+| support_tickets / disputes   | customer/vendor/order refs, SLA, assignment, status, restricted notes   |
+| notifications / templates / preferences   | channel, provider status, retries, consent and suppression   |
+| audit_logs / outbox_events   | actor, action, target, before/after digest, correlation; append-only; event published state   |
+| feature_flags / configuration_versions   | key, environment, effective dates, actor, approval trail   |
+| analytics aggregates   | read-optimised projections only; source event watermark and generated_at   |
+8.1 Relationships and integrity
+One customer order has many vendor orders; each vendor order has one or more fulfilment orders; order items map to one vendor offer and one fulfilment decision at quote/checkout.
+A product/variant is a platform catalog identity; a vendor offer is a seller-specific price/availability proposition. Never merge these concepts.
+Inventory reservation must be atomic and expire safely; commit reservation to decrement only when order/payment policy allows; release on timeout/failure/cancellation. Prevent oversell under concurrent checkout.
+Use SELECT FOR UPDATE or atomic conditional updates with constraints; transactions must be short and deadlock-safe.
+Ledger transactions must balance per currency; enforce at service/domain layer and database validation strategy; posted entries cannot be edited/deleted.
+Refunds and partial returns are item/quantity aware and reverse the relevant vendor payable, commission, tax/fee components by policy.
+Use PostGIS GiST indexes for zone geometry and spatial indexes for store points; add query-specific btree indexes for status, vendor, timestamps and FK columns.
+PII and KYC documents require restricted access, encryption, retention policy and audit.
+8.2 ER diagram
+erDiagram
+ CUSTOMER ||--o{ CART : owns
+ CUSTOMER ||--o{ CUSTOMER_ORDER : places
+ PRODUCT ||--o{ VARIANT : has
+ VARIANT ||--o{ VENDOR_OFFER : listed_as
+ VENDOR ||--o{ VENDOR_OFFER : creates
+ VENDOR ||--o{ STORE : operates
+ STORE ||--o{ INVENTORY_BALANCE : holds
+ VARIANT ||--o{ INVENTORY_BALANCE : stocked
+ CUSTOMER_ORDER ||--|{ VENDOR_ORDER : splits_into
+ VENDOR_ORDER ||--|{ FULFILMENT_ORDER : fulfilled_by
+ FULFILMENT_ORDER ||--|{ ORDER_ITEM : contains
+ CUSTOMER_ORDER ||--o{ PAYMENT_INTENT : paid_by
+ PAYMENT_INTENT ||--o{ PAYMENT_ATTEMPT : attempts
+ PAYMENT_INTENT ||--o{ REFUND : refunded_by
+ LEDGER_TRANSACTION ||--|{ LEDGER_ENTRY : posts
+ VENDOR ||--o{ SETTLEMENT_BATCH : receives
+ SETTLEMENT_BATCH ||--|{ SETTLEMENT_LINE : includes
+ VENDOR_ORDER ||--o{ SHIPMENT : ships
+ FULFILMENT_ORDER ||--o{ DELIVERY_ASSIGNMENT : dispatched_as
+ VENDOR ||--o{ VENDOR_MEMBERSHIP : grants
+ USER ||--o{ AUTH_SESSION : has
+ USER ||--o{ AUDIT_LOG : acts
+9. API implementation specification
+All endpoints are versioned /api/v1. Exact schemas must be generated from implemented DTOs and reflected in OpenAPI. This endpoint inventory is the minimum contract map; Antigravity must not invent unsupported endpoints or claim unimplemented ones.
+| Module   | Method + endpoint   | Purpose / auth   |
+| Auth   | POST /auth/register, /auth/login, /auth/refresh, /auth/logout, /auth/otp/request, /auth/otp/verify   | Public with rate limits; refresh rotation; logout revokes session.   |
+| Auth/MFA   | POST /admin/mfa/enrol, /admin/mfa/verify   | Admin authenticated; privileged admin access requires MFA.   |
+| Users   | GET/PATCH /me; GET/POST/PATCH/DELETE /me/addresses   | Customer self only; validate ownership.   |
+| Catalog   | GET /categories; GET /products; GET /products/{slug}; GET /products/{id}/offers   | Public read; only approved/live catalog.   |
+| Vendor catalog   | POST /vendor/products; PATCH /vendor/products/{id}; POST /vendor/offers; PATCH /vendor/offers/{id}   | Vendor realm; vendor scope enforced.   |
+| Moderation   | GET /admin/catalog/review-queue; POST /admin/catalog/{id}/decision   | Catalog moderator; reason/audit mandatory.   |
+| Vendor onboarding   | POST /vendors/applications; GET /vendor/onboarding; POST /vendor/documents   | Applicant/vendor realm; KYC docs private.   |
+| Inventory   | GET /vendor/inventory; POST /vendor/inventory/adjustments; POST /warehouse/transfers   | Vendor/store/warehouse scope; adjustments audited.   |
+| Cart   | GET/POST/PATCH/DELETE /cart/items   | Customer self; server verifies offer, quantity and eligibility.   |
+| Checkout   | POST /checkout/quote; POST /checkout/confirm   | Customer self; idempotency; server recalculates all totals and reserves stock.   |
+| Payments   | POST /payments/intents; GET /payments/{id}; POST /webhooks/razorpay   | Authenticated intent; provider webhook signature verified and idempotent.   |
+| Orders   | GET /orders; GET /orders/{id}; POST /orders/{id}/cancel   | Customer self; state machine and partial cancellation rules.   |
+| Vendor orders   | GET /vendor/orders; POST /vendor/orders/{id}/accept; POST /vendor/orders/{id}/reject; POST /vendor/orders/{id}/ready   | Vendor scope; SLA/reason checks.   |
+| Shipping   | POST /vendor/shipments; GET /shipments/{id}/tracking; POST /webhooks/courier/{provider}   | Vendor/admin or signed webhook; adapter normalized events.   |
+| Returns   | POST /orders/{id}/returns; GET /returns/{id}; POST /admin/returns/{id}/decision   | Customer self; support/admin bounded approvals.   |
+| Refunds   | POST /admin/refunds; GET /me/refunds   | Finance/support permission; idempotent; ledger reversal.   |
+| Finance   | GET /admin/finance/reconciliation; POST /admin/settlements/batches; GET /vendor/settlements   | Finance role; approval, ledger source and audit.   |
+| Quick commerce   | GET /serviceability; GET /stores/nearby; GET /delivery-slots   | Public location-limited; PostGIS and capacity-derived.   |
+| Delivery   | GET /delivery/assignments; POST /delivery/assignments/{id}/accept; POST /delivery/assignments/{id}/events; POST /delivery/location   | Delivery realm; active assignment/duty; location consent.   |
+| Promotions   | GET /promotions; POST /cart/coupons; DELETE /cart/coupons/{code}   | Public eligible read; customer redemption limits.   |
+| Reviews   | GET /products/{id}/reviews; POST /orders/items/{id}/reviews   | Verified purchase only; moderation.   |
+| Support   | POST /support/tickets; GET /support/tickets; POST /support/tickets/{id}/messages   | Customer self; support role scoped.   |
+| Notifications   | GET/PATCH /me/notification-preferences   | Self; consent and channel controls.   |
+| Admin/audit   | GET /admin/audit-logs; GET/PATCH /admin/config; GET/PATCH /admin/feature-flags   | Role scoped; audit all mutations.   |
+| Analytics   | GET /admin/analytics/overview; GET /vendor/analytics/summary   | Read-only projections; permission-filtered.   |
+9.1 Standard request/response/error contract
+Request headers:
+  Authorization: Bearer <access-token>
+  Idempotency-Key: <unique-client-operation-key>   # required for mutations that can charge/order/refund/settle
+  X-Correlation-Id: <opaque-request-id>
+ 
+Success envelope:
+{
+  "data": { "...": "resource" },
+  "meta": { "requestId": "..." }
+}
+ 
+Error envelope:
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "A safe user-facing explanation",
+    "details": [{ "field": "quantity", "issue": "must be at least 1" }]
+  },
+  "meta": { "requestId": "..." }
+}
+Use 400 for malformed input, 401 unauthenticated, 403 unauthorized, 404 inaccessible/not found (avoid leaking tenant existence), 409 state/idempotency/concurrency conflict, 422 domain validation, 429 rate limit, 5xx generic safe error. Never return stack traces, secrets, payment credentials or internal PII.
+10. Fulfilment and order state machines
+flowchart TD
+  A[Cart] --> B[Server quote + serviceability]
+  B --> C[Atomic inventory reservations]
+  C --> D[Payment intent / COD eligibility]
+  D --> E[Parent customer order]
+  E --> F[Vendor order split]
+  F --> G{Fulfilment decision per item}
+  G -->|Standard| H[Pack + courier shipment]
+  G -->|Quick| I[Store pick + local dispatch]
+  H --> J[Tracking / delivery confirmation]
+  I --> J
+  J --> K[Return window / hold]
+  K --> L[Ledger payable eligibility]
+  L --> M[Settlement batch]
+  J --> N[Review eligible items]
+Use explicit state machines with allowed transitions and actor/permission checks. Parent order status is an aggregate view; child vendor and fulfilment statuses are authoritative for their work. Partial cancellations, partial dispatch, partial delivery and item-level returns must not corrupt sibling items.
+11. Catalog, product data and photography
+Separate platform master product/variant from vendor offer. Multiple sellers can offer the same approved product/variant with separate price, stock, SLA and seller score.
+Product attributes are category-schema driven; support units, variant dimensions, SKU, barcode, dimensions/weight, country of origin and applicable compliance metadata as appropriate.
+Every asset stores source, uploader, rights/licence basis, moderation status, checksum, dimensions, alt text and object key. Only publish approved media.
+Use original vendor-supplied images, commissioned photography, properly licensed stock or explicitly generated synthetic demo assets. Record provenance and permitted use.
+Do not scrape Amazon/Flipkart/Blinkit or other copyrighted catalogs/images. Do not imply vendor authorisation from sample data.
+Seed synthetic/demo product records with DEMO labels and non-real vendor identities. Realistic INR sample prices are for demonstration only, not claims about market pricing or real offers.
+Upload pipeline: signed URL, content-type/size validation, malware scanning where available, image decode/re-encode, EXIF stripping, responsive derivatives, CDN cache and deletion/retention process.
+Broken or remote hotlinked image URLs are not acceptable; local development may use bundled licensed demo assets or generated placeholder illustrations.
+12. UI/UX design specification
+| Platform   | Required screens and behaviours   |
+| Customer web/PWA   | Home, location/serviceability, category, search/results, product detail/offer comparison, cart, checkout, payment result, orders/tracking, returns/refunds, profile/addresses, support, reviews.   |
+| Vendor portal   | Onboarding/KYC status, dashboard with real metrics only, catalog/offers, inventory, orders, returns, settlements, staff/roles, settings, help.   |
+| Admin console   | Overview, vendor/KYC review, catalog moderation, orders, serviceability, finance/reconciliation, refunds, settlements, promotions, users/roles, fraud queue, support, audit, configuration.   |
+| Store/warehouse portal   | Receiving, stock movement, pick lists, packing, handover, transfers, cycle count, discrepancies, store hours/capacity.   |
+| Delivery app   | Login/KYC state, shift on/off, available jobs, assignment details, accept/decline, pickup checklist, navigation handoff, delivery proof, exception/NDR, earnings and privacy settings.   |
+| Customer Flutter   | Parity with core customer journeys, native permissions, secure storage, push, deep links, accessibility and offline-safe states.   |
+Visual system: burgundy primary actions and navigation anchors; antique gold used sparingly for premium accents, not small low-contrast text; warm ivory/white surfaces; charcoal typography. Use Plus Jakarta Sans for UI, Cormorant Garamond only for selective editorial display, JetBrains Mono for IDs/technical metadata. Ensure contrast and legibility. Avoid excessive gradients, glassmorphism, stock dashboard charts, clutter and competitor lookalikes.
+Every screen must implement skeleton/loading, empty, error/retry, success, disabled, validation and permission-denied states. Tables require sorting/filtering/pagination and empty/error handling. Charts require real query-backed data, date range, timezone and no invented metrics. Use responsive layouts and keyboard/screen-reader semantics.
+13. Security, privacy and compliance
+Threat model trust boundaries, attacker goals, sensitive assets, abuse cases and mitigations; maintain SECURITY.md and dependency scanning.
+OWASP web/API/mobile practices; secure cookies where used, CSRF protection, CSP, CORS allowlist, SSRF controls, SQL injection prevention, XSS encoding, file upload validation and rate limiting.
+Secrets in environment/secret manager only; redact authorization headers, OTPs, payment payload secrets, KYC identifiers and personal addresses from logs.
+Admin MFA and least privilege; staff role scopes; break-glass access logged and time-bounded.
+Encrypt transport; encryption at rest for DB/object storage; key rotation and backup protection.
+Privacy: purpose limitation, consent, data minimisation, retention/deletion workflows, data access/export where required, location tracking only when duty/assignment requires it.
+India legal review: applicable e-commerce consumer rules, GST/TCS/TDS, payment aggregation/marketplace settlement obligations, privacy/data protection requirements, KYC/AML applicability, product-specific licences, consumer grievance process, records retention and advertising claims.
+Regulated products (medicines, alcohol, tobacco, weapons and similar) disabled by default. No activation until category-specific legal/licensing workflow and qualified review.
+Do not label the product legally compliant or production approved without independent review and evidence.
+14. Development roadmap and phase gates
+Phase 0 — Product discovery and architecture
+Dependencies: No prior dependency
+Implementation scope: Inspect repository; map source requirements; confirm decisions; write ADRs, threat model, domain glossary, workflows, state machines, schema/API plan, delivery scope and local setup plan.
+Phase gate: Approved product/architecture baseline; unresolved decisions logged; no unsupported assumptions.
+Phase 1 — Project foundation
+Dependencies: Phase 0 approved
+Implementation scope: Create monorepo/workspaces, Next.js apps, NestJS API, Flutter shells, shared tokens/contracts, lint/typecheck/test/build, Docker Compose, PostgreSQL/PostGIS, Redis, MinIO, CI and docs.
+Phase gate: Fresh clone boots locally; health/readiness; CI green; no business feature claims.
+Phase 2 — Authentication and authorization
+Dependencies: Phase 1
+Implementation scope: Implement user identity, password/OTP adapters, sessions, rotating refresh tokens, realms, RBAC/ABAC scopes, MFA for admin, audit events and account lifecycle.
+Phase gate: Auth tests incl. token rotation/reuse, privilege escalation, vendor isolation, MFA enforcement.
+Phase 3 — Product catalog
+Dependencies: Phase 2
+Implementation scope: Categories, brands, product/variant master, attribute schemas, media pipeline metadata, moderation workflow, public catalog read/search adapter and demo seed labels.
+Phase gate: Approved catalog browse/detail; unapproved content hidden; media provenance.
+Phase 4 — Vendor ecosystem
+Dependencies: Phases 2–3
+Implementation scope: Vendor applications, KYC workflow/documents, vendor membership/staff roles, offer creation, moderation, vendor-scoped portal and offer ranking baseline.
+Phase gate: Vendor data isolation; no false KYC approval; offers map to master variants.
+Phase 5 — Inventory and warehouse
+Dependencies: Phases 3–4
+Implementation scope: Location inventory, movements, reservations, atomic stock updates, store/warehouse receiving/transfers/counts, expiry/batch extension where relevant.
+Phase gate: Concurrency tests prove no oversell; movement audit; scoped operations portal.
+Phase 6 — Cart and checkout
+Dependencies: Phases 2–5
+Implementation scope: Cart, address, quote engine, pricing snapshots, coupons interface, serviceability, multi-vendor mixed-mode split preview, idempotent checkout and reservation expiry.
+Phase gate: Server-calculated totals; deterministic quote; race/failure/expiry tests.
+Phase 7 — Payments
+Dependencies: Phase 6
+Implementation scope: Payment adapter interface, Razorpay test-mode adapter when credentials exist, simulated adapter clearly labelled for local only, signed webhook inbox, refunds and reconciliation foundation.
+Phase gate: No fake production payment; webhook replay protection; payment/order reconciliation tests.
+Phase 8 — Order management
+Dependencies: Phases 6–7
+Implementation scope: Parent/vendor/fulfilment order models, state machines, vendor accept/reject, partial cancel, customer order views, returns and item-level refund orchestration.
+Phase gate: Cross-vendor mixed-mode order tested end-to-end; invalid transitions blocked.
+Phase 9 — Standard shipping
+Dependencies: Phase 8
+Implementation scope: Courier adapter contract, one sandbox/provider integration only if account exists, shipment booking/label/tracking/NDR/cancel flows, normalized webhook events.
+Phase gate: Sandbox vs simulated clearly shown; retry/idempotency; tracking truthfulness.
+Phase 10 — Quick commerce
+Dependencies: Phases 5–8
+Implementation scope: Stores, zones/PostGIS, hours, slots, serviceability, capacity, prep/dispatch estimates, per-zone configurable promises and local fulfillment routing.
+Phase gate: Zone/capacity tests; no hard-coded 10-minute guarantee; mixed-mode split.
+Phase 11 — Delivery applications
+Dependencies: Phases 10 and 1–2
+Implementation scope: Flutter delivery app, profile/KYC, shift, assignments, accept/decline, location during active duty, pickup/drop proof, exception and earnings views.
+Phase gate: Assignment ownership, location privacy, permission/device tests.
+Phase 12 — Administration and analytics
+Dependencies: Phases 2–11
+Implementation scope: Admin console, finance/support/fraud/catalog roles, audit, feature flags, read models, operational dashboards, exports and alerts.
+Phase gate: Metrics query-backed; access restrictions; no hard-coded genuine stats.
+Phase 13 — Customer Android and iOS
+Dependencies: Phases 2–10
+Implementation scope: Flutter customer app, browse/search, cart/checkout, auth, orders, tracking, returns, push/deep links and accessibility.
+Phase gate: Core journey parity; integration tests on supported devices/simulators.
+Phase 14 — Testing and security
+Dependencies: All preceding phases
+Implementation scope: Full regression, Testcontainers, Playwright, Flutter integration, k6, SAST/dependency scan, threat-model verification, privacy review, backup restore and failure drills.
+Phase gate: Quality gates satisfied; zero open critical/high vulnerabilities for launch candidate.
+Phase 15 — Production deployment
+Dependencies: Phase 14 + external approvals
+Implementation scope: Terraform AWS Mumbai, ECS/RDS/Redis/S3/CDN/WAF/secrets, CI/CD, staging, migrations, observability, backups, DR, domain/SSL, rollout/rollback.
+Phase gate: Production readiness review; no go-live until human approvals, credentials and legal sign-offs.
+Phase 16 — Advanced AI and intelligence
+Dependencies: Phase 15 or approved safe isolated data
+Implementation scope: Recommendations, semantic search, demand forecast, fraud scoring, support chatbot/ticket classification, campaigns, multilingual/voice, subscriptions, B2B and expansion as separate opt-in workstreams.
+Phase gate: Measured offline evaluation, privacy/fairness review, human overrides, feature flags and rollback.
+15. Actual Antigravity execution prompts
+Each prompt below is standalone and repeats the project identity, stack, inspection, security, testing and stop rules. Paste only one prompt per approval cycle. Prompt 0 is mandatory first. If the workspace already contains code, Antigravity must inspect and adapt rather than scaffold over it.
+PROMPT 0 — Repository discovery, source traceability and architecture baseline
+You are Google Antigravity acting as the senior engineering team for PHILPZO Commerce.
+ 
+PROJECT CONTEXT
+Build PHILPZO Commerce, an India-first enterprise hybrid marketplace combining multi-category standard e-commerce, multi-vendor offers, and capacity-aware hyperlocal quick commerce. Owner/developer: PHILPZO. Founder and Proprietor: Sujan S. Product tagline/brand: THINK BEYOND. CREATE BEYOND. Currency INR (₹). This is a software product under development, not a claim of a live commercial marketplace. Do not invent customers, vendors, contracts, revenue, registrations, approvals or production deployments.
+ 
+GLOBAL ARCHITECTURE
+Use a modular monolith in NestJS/Node.js/TypeScript. PostgreSQL 16 + PostGIS is the transactional source of truth. Redis + BullMQ for cache/jobs. REST + OpenAPI. Next.js/React/TypeScript web apps. Flutter/Dart customer and delivery apps. Tailwind, Radix UI, design tokens and Storybook. TanStack Query, Zustand, React Hook Form and Zod. Prisma or Drizzle (inspect repository and choose one; do not mix casually). S3-compatible object storage + CDN adapter. Search adapter (Meilisearch for low-cost local development; OpenSearch when justified). Docker, Terraform, GitHub Actions, AWS ECS Fargate ap-south-1 target. OpenTelemetry, Prometheus, Grafana, Sentry. Tests: Vitest/Jest, Supertest, Playwright, Testcontainers, k6, Flutter integration tests.
+ 
+PHILPZO DESIGN
+Use Burgundy #55263A, Antique Gold #D6A84B, Warm Ivory #F3EBDD, Charcoal #34302D and White #FFFFFF. Typography: Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono. Build a premium commerce product, not a corporate brochure and not a clone of another marketplace. Responsive, accessible, product-first, mobile-first, coherent states.
+ 
+CURRENT MODULE
+PROMPT 0 — Repository discovery, source traceability and architecture baseline
+OBJECTIVE
+Establish a verified understanding and an approved implementation plan without prematurely building features.
+DEPENDENCIES
+None. This is the first prompt.
+ 
+MANDATORY INSPECTION BEFORE CHANGES
+1. Inspect the repository tree, current branch, git status, recent commits, package manifests, existing architecture, env examples, database schema/migrations, tests and documentation.
+2. Identify what is already implemented and verify it. Do not assume previous work is correct.
+3. Produce a short impact plan and list conflicts/risks before editing. Preserve unrelated working code.
+4. If this is a new/empty repository, establish only the minimum foundation required by this module.
+5. Never overwrite configuration blindly. Back up or make targeted edits. Never delete user data or migrations.
+ 
+IMPLEMENTATION SCOPE
+Inspect all files, git history/status, package manifests, app frameworks, database schema, existing API routes, environment configuration, CI, tests and docs. Produce a repository inventory and implementation evidence matrix. Reconcile source blueprint sections 1–10 and PHILPZO requirements. Create docs/product/requirements.md, docs/architecture/system-context.md, docs/architecture/domain-boundaries.md, docs/architecture/decisions/ADR-0001-modular-monolith.md, docs/decisions/decision-register.md, docs/product/state-machines.md, docs/product/launch-tiers.md and docs/traceability/source-to-build.md. Record architecture diagrams and risks. Do not implement business modules. If repo is empty, recommend a foundation plan but wait for approval before scaffolding.
+ 
+DATABASE
+Requirements inventory covers every source item and all PHILPZO instructions; architecture and data boundaries are documented; no destructive changes; no credentials invented; no feature falsely marked implemented. Deliver decision register with owner action and recommended default.
+Use UTC timestamps, UUID/CUID strategy consistently, INR amounts as integer paise (never floating-point), explicit status enums/state machines, FK constraints, unique constraints, indexes and transaction boundaries. Never store authoritative balances as mutable summary columns. Use append-only financial/audit records.
+ 
+API AND VALIDATION
+Expose versioned REST endpoints under /api/v1. Define DTOs and Zod/class-validator validation consistent with the existing stack. Publish/update OpenAPI. Use pagination, filtering, stable error envelopes, correlation IDs, idempotency keys for money/order mutations, and appropriate status codes. Never trust client-supplied price, commission, tax, stock, role or delivery promise.
+ 
+SECURITY
+Apply least privilege, tenant/vendor/store scoping, server-side authorization, input validation, output minimisation, rate limits and safe logging. Hash passwords with Argon2id; short-lived access JWTs and rotating/revocable refresh tokens. Admin MFA is mandatory before privileged production access. Protect secrets; commit only .env.example with placeholders. Verify webhook signatures and replay/idempotency protection where relevant.
+ 
+UI/UX
+Implement functional interactions, not decorative mockups. Include loading, empty, error, success, disabled and permission-denied states. Keyboard navigation, semantic labels, contrast, responsive layouts and accessible focus. Never use broken image URLs or fabricated operational metrics. Clearly label seed/demo data.
+ 
+TESTING AND VERIFICATION
+Add unit, integration and end-to-end tests appropriate to the scope. Include positive, negative, permission, concurrency and failure-path tests. Run formatter, lint, typecheck, tests, migrations against a disposable test database, and production build. Report exact commands and actual outcomes. Do not claim a test passed unless it was run.
+ 
+DOCUMENTATION
+Update README/setup instructions, architecture decision records where needed, API/OpenAPI docs, env variable reference, migration notes, test instructions and module status. Update a requirement-to-file traceability note.
+ 
+ACCEPTANCE CRITERIA
+Preserve the original modular monolith, strict module ownership, outbox pattern, PostgreSQL/PostGIS, REST/OpenAPI, Flutter, Next.js and adapter architecture. Explicitly list missing decisions: ORM choice, workspace tooling, exact first city/zone, COD policy limits, commission policy, return windows, tax treatment, first courier provider, maps production provider, payment credentials, notification provider, cloud account/domain, KYC policy and regulated categories. Mark external/legal items correctly.
+ 
+STOP AND REPORT
+Do not start another module or unrelated phase. Provide: (1) files created/changed, (2) migrations, (3) endpoints/UI delivered, (4) tests and exact results, (5) build/lint/typecheck results, (6) security and known limitations, (7) external credentials/services still missing, (8) screenshots or reproducible evidence where useful, (9) unresolved [ASSUMPTION], [DECISION REQUIRED], [EXTERNAL DEPENDENCY], [LEGAL REVIEW], (10) Git branch and commit hash/status. Distinguish IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED and EXTERNALLY APPROVED.
+ 
+End by stopping and waiting for the exact user instruction:
+APPROVED – START NEXT MODULE
+PROMPT 1 — Project foundation
+You are Google Antigravity acting as the senior engineering team for PHILPZO Commerce.
+ 
+PROJECT CONTEXT
+Build PHILPZO Commerce, an India-first enterprise hybrid marketplace combining multi-category standard e-commerce, multi-vendor offers, and capacity-aware hyperlocal quick commerce. Owner/developer: PHILPZO. Founder and Proprietor: Sujan S. Product tagline/brand: THINK BEYOND. CREATE BEYOND. Currency INR (₹). This is a software product under development, not a claim of a live commercial marketplace. Do not invent customers, vendors, contracts, revenue, registrations, approvals or production deployments.
+ 
+GLOBAL ARCHITECTURE
+Use a modular monolith in NestJS/Node.js/TypeScript. PostgreSQL 16 + PostGIS is the transactional source of truth. Redis + BullMQ for cache/jobs. REST + OpenAPI. Next.js/React/TypeScript web apps. Flutter/Dart customer and delivery apps. Tailwind, Radix UI, design tokens and Storybook. TanStack Query, Zustand, React Hook Form and Zod. Prisma or Drizzle (inspect repository and choose one; do not mix casually). S3-compatible object storage + CDN adapter. Search adapter (Meilisearch for low-cost local development; OpenSearch when justified). Docker, Terraform, GitHub Actions, AWS ECS Fargate ap-south-1 target. OpenTelemetry, Prometheus, Grafana, Sentry. Tests: Vitest/Jest, Supertest, Playwright, Testcontainers, k6, Flutter integration tests.
+ 
+PHILPZO DESIGN
+Use Burgundy #55263A, Antique Gold #D6A84B, Warm Ivory #F3EBDD, Charcoal #34302D and White #FFFFFF. Typography: Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono. Build a premium commerce product, not a corporate brochure and not a clone of another marketplace. Responsive, accessible, product-first, mobile-first, coherent states.
+ 
+CURRENT MODULE
+PROMPT 1 — Project foundation
+OBJECTIVE
+Create a reproducible monorepo foundation
+DEPENDENCIES
+Only the phases explicitly approved and verified in the current repository; inspect before assuming.
+ 
+MANDATORY INSPECTION BEFORE CHANGES
+1. Inspect the repository tree, current branch, git status, recent commits, package manifests, existing architecture, env examples, database schema/migrations, tests and documentation.
+2. Identify what is already implemented and verify it. Do not assume previous work is correct.
+3. Produce a short impact plan and list conflicts/risks before editing. Preserve unrelated working code.
+4. If this is a new/empty repository, establish only the minimum foundation required by this module.
+5. Never overwrite configuration blindly. Back up or make targeted edits. Never delete user data or migrations.
+ 
+IMPLEMENTATION SCOPE
+Create a reproducible monorepo foundation: Next.js customer/vendor/admin/operations apps, NestJS API shell, Flutter customer/delivery shells, shared tokens/contracts/client, Docker Compose for Postgres16+PostGIS, Redis, MinIO and optional Meilisearch, health/readiness, env validation, lint/format/typecheck/test/build scripts, CI, README and local runbook. Keep apps minimal but runnable; no fake commerce flows.
+ 
+DATABASE
+As required; create reviewed, reversible migrations.
+Use UTC timestamps, UUID/CUID strategy consistently, INR amounts as integer paise (never floating-point), explicit status enums/state machines, FK constraints, unique constraints, indexes and transaction boundaries. Never store authoritative balances as mutable summary columns. Use append-only financial/audit records.
+ 
+API AND VALIDATION
+Expose versioned REST endpoints under /api/v1. Define DTOs and Zod/class-validator validation consistent with the existing stack. Publish/update OpenAPI. Use pagination, filtering, stable error envelopes, correlation IDs, idempotency keys for money/order mutations, and appropriate status codes. Never trust client-supplied price, commission, tax, stock, role or delivery promise.
+ 
+SECURITY
+Apply least privilege, tenant/vendor/store scoping, server-side authorization, input validation, output minimisation, rate limits and safe logging. Hash passwords with Argon2id; short-lived access JWTs and rotating/revocable refresh tokens. Admin MFA is mandatory before privileged production access. Protect secrets; commit only .env.example with placeholders. Verify webhook signatures and replay/idempotency protection where relevant.
+ 
+UI/UX
+Implement functional interactions, not decorative mockups. Include loading, empty, error, success, disabled and permission-denied states. Keyboard navigation, semantic labels, contrast, responsive layouts and accessible focus. Never use broken image URLs or fabricated operational metrics. Clearly label seed/demo data.
+ 
+TESTING AND VERIFICATION
+Add unit, integration and end-to-end tests appropriate to the scope. Include positive, negative, permission, concurrency and failure-path tests. Run formatter, lint, typecheck, tests, migrations against a disposable test database, and production build. Report exact commands and actual outcomes. Do not claim a test passed unless it was run.
+ 
+DOCUMENTATION
+Update README/setup instructions, architecture decision records where needed, API/OpenAPI docs, env variable reference, migration notes, test instructions and module status. Update a requirement-to-file traceability note.
+ 
+ACCEPTANCE CRITERIA
+Apps boot from clean clone; docker healthchecks pass; API /health and /ready; CI executes; secrets absent; .env.example complete.
+ 
+STOP AND REPORT
+Do not start another module or unrelated phase. Provide: (1) files created/changed, (2) migrations, (3) endpoints/UI delivered, (4) tests and exact results, (5) build/lint/typecheck results, (6) security and known limitations, (7) external credentials/services still missing, (8) screenshots or reproducible evidence where useful, (9) unresolved [ASSUMPTION], [DECISION REQUIRED], [EXTERNAL DEPENDENCY], [LEGAL REVIEW], (10) Git branch and commit hash/status. Distinguish IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED and EXTERNALLY APPROVED.
+ 
+End by stopping and waiting for the exact user instruction:
+APPROVED – START NEXT MODULE
+PROMPT 2 — Authentication and authorization
+You are Google Antigravity acting as the senior engineering team for PHILPZO Commerce.
+ 
+PROJECT CONTEXT
+Build PHILPZO Commerce, an India-first enterprise hybrid marketplace combining multi-category standard e-commerce, multi-vendor offers, and capacity-aware hyperlocal quick commerce. Owner/developer: PHILPZO. Founder and Proprietor: Sujan S. Product tagline/brand: THINK BEYOND. CREATE BEYOND. Currency INR (₹). This is a software product under development, not a claim of a live commercial marketplace. Do not invent customers, vendors, contracts, revenue, registrations, approvals or production deployments.
+ 
+GLOBAL ARCHITECTURE
+Use a modular monolith in NestJS/Node.js/TypeScript. PostgreSQL 16 + PostGIS is the transactional source of truth. Redis + BullMQ for cache/jobs. REST + OpenAPI. Next.js/React/TypeScript web apps. Flutter/Dart customer and delivery apps. Tailwind, Radix UI, design tokens and Storybook. TanStack Query, Zustand, React Hook Form and Zod. Prisma or Drizzle (inspect repository and choose one; do not mix casually). S3-compatible object storage + CDN adapter. Search adapter (Meilisearch for low-cost local development; OpenSearch when justified). Docker, Terraform, GitHub Actions, AWS ECS Fargate ap-south-1 target. OpenTelemetry, Prometheus, Grafana, Sentry. Tests: Vitest/Jest, Supertest, Playwright, Testcontainers, k6, Flutter integration tests.
+ 
+PHILPZO DESIGN
+Use Burgundy #55263A, Antique Gold #D6A84B, Warm Ivory #F3EBDD, Charcoal #34302D and White #FFFFFF. Typography: Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono. Build a premium commerce product, not a corporate brochure and not a clone of another marketplace. Responsive, accessible, product-first, mobile-first, coherent states.
+ 
+CURRENT MODULE
+PROMPT 2 — Authentication and authorization
+OBJECTIVE
+Implement users, credentials, Argon2id, login/register, rotating refresh sessions, logout/revocation, OTP adapter interface, realms (customer/vendor/admin/delivery), RBAC permissions and resource scopes, vendor/store/warehouse tenancy, admin MFA, account recovery hooks and append-only auth audit events. Add auth guards to API and protected web routes. Do not use UI-only authorization.
+DEPENDENCIES
+Only the phases explicitly approved and verified in the current repository; inspect before assuming.
+ 
+MANDATORY INSPECTION BEFORE CHANGES
+1. Inspect the repository tree, current branch, git status, recent commits, package manifests, existing architecture, env examples, database schema/migrations, tests and documentation.
+2. Identify what is already implemented and verify it. Do not assume previous work is correct.
+3. Produce a short impact plan and list conflicts/risks before editing. Preserve unrelated working code.
+4. If this is a new/empty repository, establish only the minimum foundation required by this module.
+5. Never overwrite configuration blindly. Back up or make targeted edits. Never delete user data or migrations.
+ 
+IMPLEMENTATION SCOPE
+Implement users, credentials, Argon2id, login/register, rotating refresh sessions, logout/revocation, OTP adapter interface, realms (customer/vendor/admin/delivery), RBAC permissions and resource scopes, vendor/store/warehouse tenancy, admin MFA, account recovery hooks and append-only auth audit events. Add auth guards to API and protected web routes. Do not use UI-only authorization.
+ 
+DATABASE
+As required; create reviewed, reversible migrations.
+Use UTC timestamps, UUID/CUID strategy consistently, INR amounts as integer paise (never floating-point), explicit status enums/state machines, FK constraints, unique constraints, indexes and transaction boundaries. Never store authoritative balances as mutable summary columns. Use append-only financial/audit records.
+ 
+API AND VALIDATION
+Expose versioned REST endpoints under /api/v1. Define DTOs and Zod/class-validator validation consistent with the existing stack. Publish/update OpenAPI. Use pagination, filtering, stable error envelopes, correlation IDs, idempotency keys for money/order mutations, and appropriate status codes. Never trust client-supplied price, commission, tax, stock, role or delivery promise.
+ 
+SECURITY
+Apply least privilege, tenant/vendor/store scoping, server-side authorization, input validation, output minimisation, rate limits and safe logging. Hash passwords with Argon2id; short-lived access JWTs and rotating/revocable refresh tokens. Admin MFA is mandatory before privileged production access. Protect secrets; commit only .env.example with placeholders. Verify webhook signatures and replay/idempotency protection where relevant.
+ 
+UI/UX
+Implement functional interactions, not decorative mockups. Include loading, empty, error, success, disabled and permission-denied states. Keyboard navigation, semantic labels, contrast, responsive layouts and accessible focus. Never use broken image URLs or fabricated operational metrics. Clearly label seed/demo data.
+ 
+TESTING AND VERIFICATION
+Add unit, integration and end-to-end tests appropriate to the scope. Include positive, negative, permission, concurrency and failure-path tests. Run formatter, lint, typecheck, tests, migrations against a disposable test database, and production build. Report exact commands and actual outcomes. Do not claim a test passed unless it was run.
+ 
+DOCUMENTATION
+Update README/setup instructions, architecture decision records where needed, API/OpenAPI docs, env variable reference, migration notes, test instructions and module status. Update a requirement-to-file traceability note.
+ 
+ACCEPTANCE CRITERIA
+Test token rotation/reuse detection, session revocation, role escalation, cross-vendor IDOR, admin MFA and expired credentials. No default admin password in source.
+ 
+STOP AND REPORT
+Do not start another module or unrelated phase. Provide: (1) files created/changed, (2) migrations, (3) endpoints/UI delivered, (4) tests and exact results, (5) build/lint/typecheck results, (6) security and known limitations, (7) external credentials/services still missing, (8) screenshots or reproducible evidence where useful, (9) unresolved [ASSUMPTION], [DECISION REQUIRED], [EXTERNAL DEPENDENCY], [LEGAL REVIEW], (10) Git branch and commit hash/status. Distinguish IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED and EXTERNALLY APPROVED.
+ 
+End by stopping and waiting for the exact user instruction:
+APPROVED – START NEXT MODULE
+PROMPT 3 — Product catalog
+You are Google Antigravity acting as the senior engineering team for PHILPZO Commerce.
+ 
+PROJECT CONTEXT
+Build PHILPZO Commerce, an India-first enterprise hybrid marketplace combining multi-category standard e-commerce, multi-vendor offers, and capacity-aware hyperlocal quick commerce. Owner/developer: PHILPZO. Founder and Proprietor: Sujan S. Product tagline/brand: THINK BEYOND. CREATE BEYOND. Currency INR (₹). This is a software product under development, not a claim of a live commercial marketplace. Do not invent customers, vendors, contracts, revenue, registrations, approvals or production deployments.
+ 
+GLOBAL ARCHITECTURE
+Use a modular monolith in NestJS/Node.js/TypeScript. PostgreSQL 16 + PostGIS is the transactional source of truth. Redis + BullMQ for cache/jobs. REST + OpenAPI. Next.js/React/TypeScript web apps. Flutter/Dart customer and delivery apps. Tailwind, Radix UI, design tokens and Storybook. TanStack Query, Zustand, React Hook Form and Zod. Prisma or Drizzle (inspect repository and choose one; do not mix casually). S3-compatible object storage + CDN adapter. Search adapter (Meilisearch for low-cost local development; OpenSearch when justified). Docker, Terraform, GitHub Actions, AWS ECS Fargate ap-south-1 target. OpenTelemetry, Prometheus, Grafana, Sentry. Tests: Vitest/Jest, Supertest, Playwright, Testcontainers, k6, Flutter integration tests.
+ 
+PHILPZO DESIGN
+Use Burgundy #55263A, Antique Gold #D6A84B, Warm Ivory #F3EBDD, Charcoal #34302D and White #FFFFFF. Typography: Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono. Build a premium commerce product, not a corporate brochure and not a clone of another marketplace. Responsive, accessible, product-first, mobile-first, coherent states.
+ 
+CURRENT MODULE
+PROMPT 3 — Product catalog
+OBJECTIVE
+Implement category tree, brands, master products, variants, category attribute schemas, product media metadata, vendor-submitted catalog moderation states and public catalog read endpoints. Distinguish master product from vendor offer. Add demo seed data explicitly labelled. Add safe image upload pipeline contract and licensed asset provenance.
+DEPENDENCIES
+Only the phases explicitly approved and verified in the current repository; inspect before assuming.
+ 
+MANDATORY INSPECTION BEFORE CHANGES
+1. Inspect the repository tree, current branch, git status, recent commits, package manifests, existing architecture, env examples, database schema/migrations, tests and documentation.
+2. Identify what is already implemented and verify it. Do not assume previous work is correct.
+3. Produce a short impact plan and list conflicts/risks before editing. Preserve unrelated working code.
+4. If this is a new/empty repository, establish only the minimum foundation required by this module.
+5. Never overwrite configuration blindly. Back up or make targeted edits. Never delete user data or migrations.
+ 
+IMPLEMENTATION SCOPE
+Implement category tree, brands, master products, variants, category attribute schemas, product media metadata, vendor-submitted catalog moderation states and public catalog read endpoints. Distinguish master product from vendor offer. Add demo seed data explicitly labelled. Add safe image upload pipeline contract and licensed asset provenance.
+ 
+DATABASE
+As required; create reviewed, reversible migrations.
+Use UTC timestamps, UUID/CUID strategy consistently, INR amounts as integer paise (never floating-point), explicit status enums/state machines, FK constraints, unique constraints, indexes and transaction boundaries. Never store authoritative balances as mutable summary columns. Use append-only financial/audit records.
+ 
+API AND VALIDATION
+Expose versioned REST endpoints under /api/v1. Define DTOs and Zod/class-validator validation consistent with the existing stack. Publish/update OpenAPI. Use pagination, filtering, stable error envelopes, correlation IDs, idempotency keys for money/order mutations, and appropriate status codes. Never trust client-supplied price, commission, tax, stock, role or delivery promise.
+ 
+SECURITY
+Apply least privilege, tenant/vendor/store scoping, server-side authorization, input validation, output minimisation, rate limits and safe logging. Hash passwords with Argon2id; short-lived access JWTs and rotating/revocable refresh tokens. Admin MFA is mandatory before privileged production access. Protect secrets; commit only .env.example with placeholders. Verify webhook signatures and replay/idempotency protection where relevant.
+ 
+UI/UX
+Implement functional interactions, not decorative mockups. Include loading, empty, error, success, disabled and permission-denied states. Keyboard navigation, semantic labels, contrast, responsive layouts and accessible focus. Never use broken image URLs or fabricated operational metrics. Clearly label seed/demo data.
+ 
+TESTING AND VERIFICATION
+Add unit, integration and end-to-end tests appropriate to the scope. Include positive, negative, permission, concurrency and failure-path tests. Run formatter, lint, typecheck, tests, migrations against a disposable test database, and production build. Report exact commands and actual outcomes. Do not claim a test passed unless it was run.
+ 
+DOCUMENTATION
+Update README/setup instructions, architecture decision records where needed, API/OpenAPI docs, env variable reference, migration notes, test instructions and module status. Update a requirement-to-file traceability note.
+ 
+ACCEPTANCE CRITERIA
+Public APIs expose only approved products/media; variant validation; category attribute tests; media upload restrictions and moderation audit.
+ 
+STOP AND REPORT
+Do not start another module or unrelated phase. Provide: (1) files created/changed, (2) migrations, (3) endpoints/UI delivered, (4) tests and exact results, (5) build/lint/typecheck results, (6) security and known limitations, (7) external credentials/services still missing, (8) screenshots or reproducible evidence where useful, (9) unresolved [ASSUMPTION], [DECISION REQUIRED], [EXTERNAL DEPENDENCY], [LEGAL REVIEW], (10) Git branch and commit hash/status. Distinguish IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED and EXTERNALLY APPROVED.
+ 
+End by stopping and waiting for the exact user instruction:
+APPROVED – START NEXT MODULE
+PROMPT 4 — Vendor ecosystem
+You are Google Antigravity acting as the senior engineering team for PHILPZO Commerce.
+ 
+PROJECT CONTEXT
+Build PHILPZO Commerce, an India-first enterprise hybrid marketplace combining multi-category standard e-commerce, multi-vendor offers, and capacity-aware hyperlocal quick commerce. Owner/developer: PHILPZO. Founder and Proprietor: Sujan S. Product tagline/brand: THINK BEYOND. CREATE BEYOND. Currency INR (₹). This is a software product under development, not a claim of a live commercial marketplace. Do not invent customers, vendors, contracts, revenue, registrations, approvals or production deployments.
+ 
+GLOBAL ARCHITECTURE
+Use a modular monolith in NestJS/Node.js/TypeScript. PostgreSQL 16 + PostGIS is the transactional source of truth. Redis + BullMQ for cache/jobs. REST + OpenAPI. Next.js/React/TypeScript web apps. Flutter/Dart customer and delivery apps. Tailwind, Radix UI, design tokens and Storybook. TanStack Query, Zustand, React Hook Form and Zod. Prisma or Drizzle (inspect repository and choose one; do not mix casually). S3-compatible object storage + CDN adapter. Search adapter (Meilisearch for low-cost local development; OpenSearch when justified). Docker, Terraform, GitHub Actions, AWS ECS Fargate ap-south-1 target. OpenTelemetry, Prometheus, Grafana, Sentry. Tests: Vitest/Jest, Supertest, Playwright, Testcontainers, k6, Flutter integration tests.
+ 
+PHILPZO DESIGN
+Use Burgundy #55263A, Antique Gold #D6A84B, Warm Ivory #F3EBDD, Charcoal #34302D and White #FFFFFF. Typography: Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono. Build a premium commerce product, not a corporate brochure and not a clone of another marketplace. Responsive, accessible, product-first, mobile-first, coherent states.
+ 
+CURRENT MODULE
+PROMPT 4 — Vendor ecosystem
+OBJECTIVE
+Implement vendor application/onboarding, document metadata and private upload, KYC review state machine, vendor owner/staff membership, scoped permissions, vendor profile, offer submission and offer management. Add offer ranking inputs (price, availability, delivery estimate, seller quality) with explainable deterministic baseline. Never imply real KYC verification or partnerships.
+DEPENDENCIES
+Only the phases explicitly approved and verified in the current repository; inspect before assuming.
+ 
+MANDATORY INSPECTION BEFORE CHANGES
+1. Inspect the repository tree, current branch, git status, recent commits, package manifests, existing architecture, env examples, database schema/migrations, tests and documentation.
+2. Identify what is already implemented and verify it. Do not assume previous work is correct.
+3. Produce a short impact plan and list conflicts/risks before editing. Preserve unrelated working code.
+4. If this is a new/empty repository, establish only the minimum foundation required by this module.
+5. Never overwrite configuration blindly. Back up or make targeted edits. Never delete user data or migrations.
+ 
+IMPLEMENTATION SCOPE
+Implement vendor application/onboarding, document metadata and private upload, KYC review state machine, vendor owner/staff membership, scoped permissions, vendor profile, offer submission and offer management. Add offer ranking inputs (price, availability, delivery estimate, seller quality) with explainable deterministic baseline. Never imply real KYC verification or partnerships.
+ 
+DATABASE
+As required; create reviewed, reversible migrations.
+Use UTC timestamps, UUID/CUID strategy consistently, INR amounts as integer paise (never floating-point), explicit status enums/state machines, FK constraints, unique constraints, indexes and transaction boundaries. Never store authoritative balances as mutable summary columns. Use append-only financial/audit records.
+ 
+API AND VALIDATION
+Expose versioned REST endpoints under /api/v1. Define DTOs and Zod/class-validator validation consistent with the existing stack. Publish/update OpenAPI. Use pagination, filtering, stable error envelopes, correlation IDs, idempotency keys for money/order mutations, and appropriate status codes. Never trust client-supplied price, commission, tax, stock, role or delivery promise.
+ 
+SECURITY
+Apply least privilege, tenant/vendor/store scoping, server-side authorization, input validation, output minimisation, rate limits and safe logging. Hash passwords with Argon2id; short-lived access JWTs and rotating/revocable refresh tokens. Admin MFA is mandatory before privileged production access. Protect secrets; commit only .env.example with placeholders. Verify webhook signatures and replay/idempotency protection where relevant.
+ 
+UI/UX
+Implement functional interactions, not decorative mockups. Include loading, empty, error, success, disabled and permission-denied states. Keyboard navigation, semantic labels, contrast, responsive layouts and accessible focus. Never use broken image URLs or fabricated operational metrics. Clearly label seed/demo data.
+ 
+TESTING AND VERIFICATION
+Add unit, integration and end-to-end tests appropriate to the scope. Include positive, negative, permission, concurrency and failure-path tests. Run formatter, lint, typecheck, tests, migrations against a disposable test database, and production build. Report exact commands and actual outcomes. Do not claim a test passed unless it was run.
+ 
+DOCUMENTATION
+Update README/setup instructions, architecture decision records where needed, API/OpenAPI docs, env variable reference, migration notes, test instructions and module status. Update a requirement-to-file traceability note.
+ 
+ACCEPTANCE CRITERIA
+Vendor A cannot read/write Vendor B; KYC pending is not approved; offer belongs to vendor and master variant; every admin decision reasoned/audited.
+ 
+STOP AND REPORT
+Do not start another module or unrelated phase. Provide: (1) files created/changed, (2) migrations, (3) endpoints/UI delivered, (4) tests and exact results, (5) build/lint/typecheck results, (6) security and known limitations, (7) external credentials/services still missing, (8) screenshots or reproducible evidence where useful, (9) unresolved [ASSUMPTION], [DECISION REQUIRED], [EXTERNAL DEPENDENCY], [LEGAL REVIEW], (10) Git branch and commit hash/status. Distinguish IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED and EXTERNALLY APPROVED.
+ 
+End by stopping and waiting for the exact user instruction:
+APPROVED – START NEXT MODULE
+PROMPT 5 — Inventory and warehouse
+You are Google Antigravity acting as the senior engineering team for PHILPZO Commerce.
+ 
+PROJECT CONTEXT
+Build PHILPZO Commerce, an India-first enterprise hybrid marketplace combining multi-category standard e-commerce, multi-vendor offers, and capacity-aware hyperlocal quick commerce. Owner/developer: PHILPZO. Founder and Proprietor: Sujan S. Product tagline/brand: THINK BEYOND. CREATE BEYOND. Currency INR (₹). This is a software product under development, not a claim of a live commercial marketplace. Do not invent customers, vendors, contracts, revenue, registrations, approvals or production deployments.
+ 
+GLOBAL ARCHITECTURE
+Use a modular monolith in NestJS/Node.js/TypeScript. PostgreSQL 16 + PostGIS is the transactional source of truth. Redis + BullMQ for cache/jobs. REST + OpenAPI. Next.js/React/TypeScript web apps. Flutter/Dart customer and delivery apps. Tailwind, Radix UI, design tokens and Storybook. TanStack Query, Zustand, React Hook Form and Zod. Prisma or Drizzle (inspect repository and choose one; do not mix casually). S3-compatible object storage + CDN adapter. Search adapter (Meilisearch for low-cost local development; OpenSearch when justified). Docker, Terraform, GitHub Actions, AWS ECS Fargate ap-south-1 target. OpenTelemetry, Prometheus, Grafana, Sentry. Tests: Vitest/Jest, Supertest, Playwright, Testcontainers, k6, Flutter integration tests.
+ 
+PHILPZO DESIGN
+Use Burgundy #55263A, Antique Gold #D6A84B, Warm Ivory #F3EBDD, Charcoal #34302D and White #FFFFFF. Typography: Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono. Build a premium commerce product, not a corporate brochure and not a clone of another marketplace. Responsive, accessible, product-first, mobile-first, coherent states.
+ 
+CURRENT MODULE
+PROMPT 5 — Inventory and warehouse
+OBJECTIVE
+Implement stock per store/warehouse, inventory movements, reservations, release/expiry, atomic adjustments, transfers, receiving, cycle counts, discrepancy reasons and role-scoped warehouse/store portal workflows. Add locking/conditional updates and invariant checks. Keep stock ledger as source of truth.
+DEPENDENCIES
+Only the phases explicitly approved and verified in the current repository; inspect before assuming.
+ 
+MANDATORY INSPECTION BEFORE CHANGES
+1. Inspect the repository tree, current branch, git status, recent commits, package manifests, existing architecture, env examples, database schema/migrations, tests and documentation.
+2. Identify what is already implemented and verify it. Do not assume previous work is correct.
+3. Produce a short impact plan and list conflicts/risks before editing. Preserve unrelated working code.
+4. If this is a new/empty repository, establish only the minimum foundation required by this module.
+5. Never overwrite configuration blindly. Back up or make targeted edits. Never delete user data or migrations.
+ 
+IMPLEMENTATION SCOPE
+Implement stock per store/warehouse, inventory movements, reservations, release/expiry, atomic adjustments, transfers, receiving, cycle counts, discrepancy reasons and role-scoped warehouse/store portal workflows. Add locking/conditional updates and invariant checks. Keep stock ledger as source of truth.
+ 
+DATABASE
+As required; create reviewed, reversible migrations.
+Use UTC timestamps, UUID/CUID strategy consistently, INR amounts as integer paise (never floating-point), explicit status enums/state machines, FK constraints, unique constraints, indexes and transaction boundaries. Never store authoritative balances as mutable summary columns. Use append-only financial/audit records.
+ 
+API AND VALIDATION
+Expose versioned REST endpoints under /api/v1. Define DTOs and Zod/class-validator validation consistent with the existing stack. Publish/update OpenAPI. Use pagination, filtering, stable error envelopes, correlation IDs, idempotency keys for money/order mutations, and appropriate status codes. Never trust client-supplied price, commission, tax, stock, role or delivery promise.
+ 
+SECURITY
+Apply least privilege, tenant/vendor/store scoping, server-side authorization, input validation, output minimisation, rate limits and safe logging. Hash passwords with Argon2id; short-lived access JWTs and rotating/revocable refresh tokens. Admin MFA is mandatory before privileged production access. Protect secrets; commit only .env.example with placeholders. Verify webhook signatures and replay/idempotency protection where relevant.
+ 
+UI/UX
+Implement functional interactions, not decorative mockups. Include loading, empty, error, success, disabled and permission-denied states. Keyboard navigation, semantic labels, contrast, responsive layouts and accessible focus. Never use broken image URLs or fabricated operational metrics. Clearly label seed/demo data.
+ 
+TESTING AND VERIFICATION
+Add unit, integration and end-to-end tests appropriate to the scope. Include positive, negative, permission, concurrency and failure-path tests. Run formatter, lint, typecheck, tests, migrations against a disposable test database, and production build. Report exact commands and actual outcomes. Do not claim a test passed unless it was run.
+ 
+DOCUMENTATION
+Update README/setup instructions, architecture decision records where needed, API/OpenAPI docs, env variable reference, migration notes, test instructions and module status. Update a requirement-to-file traceability note.
+ 
+ACCEPTANCE CRITERIA
+Concurrency tests demonstrate no oversell; on_hand/reserved invariant enforced; every adjustment movement audited; reservation expiration is safe and idempotent.
+ 
+STOP AND REPORT
+Do not start another module or unrelated phase. Provide: (1) files created/changed, (2) migrations, (3) endpoints/UI delivered, (4) tests and exact results, (5) build/lint/typecheck results, (6) security and known limitations, (7) external credentials/services still missing, (8) screenshots or reproducible evidence where useful, (9) unresolved [ASSUMPTION], [DECISION REQUIRED], [EXTERNAL DEPENDENCY], [LEGAL REVIEW], (10) Git branch and commit hash/status. Distinguish IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED and EXTERNALLY APPROVED.
+ 
+End by stopping and waiting for the exact user instruction:
+APPROVED – START NEXT MODULE
+PROMPT 6 — Cart and checkout
+You are Google Antigravity acting as the senior engineering team for PHILPZO Commerce.
+ 
+PROJECT CONTEXT
+Build PHILPZO Commerce, an India-first enterprise hybrid marketplace combining multi-category standard e-commerce, multi-vendor offers, and capacity-aware hyperlocal quick commerce. Owner/developer: PHILPZO. Founder and Proprietor: Sujan S. Product tagline/brand: THINK BEYOND. CREATE BEYOND. Currency INR (₹). This is a software product under development, not a claim of a live commercial marketplace. Do not invent customers, vendors, contracts, revenue, registrations, approvals or production deployments.
+ 
+GLOBAL ARCHITECTURE
+Use a modular monolith in NestJS/Node.js/TypeScript. PostgreSQL 16 + PostGIS is the transactional source of truth. Redis + BullMQ for cache/jobs. REST + OpenAPI. Next.js/React/TypeScript web apps. Flutter/Dart customer and delivery apps. Tailwind, Radix UI, design tokens and Storybook. TanStack Query, Zustand, React Hook Form and Zod. Prisma or Drizzle (inspect repository and choose one; do not mix casually). S3-compatible object storage + CDN adapter. Search adapter (Meilisearch for low-cost local development; OpenSearch when justified). Docker, Terraform, GitHub Actions, AWS ECS Fargate ap-south-1 target. OpenTelemetry, Prometheus, Grafana, Sentry. Tests: Vitest/Jest, Supertest, Playwright, Testcontainers, k6, Flutter integration tests.
+ 
+PHILPZO DESIGN
+Use Burgundy #55263A, Antique Gold #D6A84B, Warm Ivory #F3EBDD, Charcoal #34302D and White #FFFFFF. Typography: Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono. Build a premium commerce product, not a corporate brochure and not a clone of another marketplace. Responsive, accessible, product-first, mobile-first, coherent states.
+ 
+CURRENT MODULE
+PROMPT 6 — Cart and checkout
+OBJECTIVE
+Implement customer cart, server-side quote engine, address selection, tax/fee/discount breakdown, delivery eligibility, coupon integration points, multi-vendor grouping, standard vs quick fulfilment decision preview, stock reservations, quote expiry, checkout idempotency and immutable quote/order snapshots. Use integer paise only.
+DEPENDENCIES
+Only the phases explicitly approved and verified in the current repository; inspect before assuming.
+ 
+MANDATORY INSPECTION BEFORE CHANGES
+1. Inspect the repository tree, current branch, git status, recent commits, package manifests, existing architecture, env examples, database schema/migrations, tests and documentation.
+2. Identify what is already implemented and verify it. Do not assume previous work is correct.
+3. Produce a short impact plan and list conflicts/risks before editing. Preserve unrelated working code.
+4. If this is a new/empty repository, establish only the minimum foundation required by this module.
+5. Never overwrite configuration blindly. Back up or make targeted edits. Never delete user data or migrations.
+ 
+IMPLEMENTATION SCOPE
+Implement customer cart, server-side quote engine, address selection, tax/fee/discount breakdown, delivery eligibility, coupon integration points, multi-vendor grouping, standard vs quick fulfilment decision preview, stock reservations, quote expiry, checkout idempotency and immutable quote/order snapshots. Use integer paise only.
+ 
+DATABASE
+As required; create reviewed, reversible migrations.
+Use UTC timestamps, UUID/CUID strategy consistently, INR amounts as integer paise (never floating-point), explicit status enums/state machines, FK constraints, unique constraints, indexes and transaction boundaries. Never store authoritative balances as mutable summary columns. Use append-only financial/audit records.
+ 
+API AND VALIDATION
+Expose versioned REST endpoints under /api/v1. Define DTOs and Zod/class-validator validation consistent with the existing stack. Publish/update OpenAPI. Use pagination, filtering, stable error envelopes, correlation IDs, idempotency keys for money/order mutations, and appropriate status codes. Never trust client-supplied price, commission, tax, stock, role or delivery promise.
+ 
+SECURITY
+Apply least privilege, tenant/vendor/store scoping, server-side authorization, input validation, output minimisation, rate limits and safe logging. Hash passwords with Argon2id; short-lived access JWTs and rotating/revocable refresh tokens. Admin MFA is mandatory before privileged production access. Protect secrets; commit only .env.example with placeholders. Verify webhook signatures and replay/idempotency protection where relevant.
+ 
+UI/UX
+Implement functional interactions, not decorative mockups. Include loading, empty, error, success, disabled and permission-denied states. Keyboard navigation, semantic labels, contrast, responsive layouts and accessible focus. Never use broken image URLs or fabricated operational metrics. Clearly label seed/demo data.
+ 
+TESTING AND VERIFICATION
+Add unit, integration and end-to-end tests appropriate to the scope. Include positive, negative, permission, concurrency and failure-path tests. Run formatter, lint, typecheck, tests, migrations against a disposable test database, and production build. Report exact commands and actual outcomes. Do not claim a test passed unless it was run.
+ 
+DOCUMENTATION
+Update README/setup instructions, architecture decision records where needed, API/OpenAPI docs, env variable reference, migration notes, test instructions and module status. Update a requirement-to-file traceability note.
+ 
+ACCEPTANCE CRITERIA
+Tampered client price ignored; quote expires; reservation rollback on failure; duplicate idempotency key returns same operation; multi-vendor/mixed-mode quote test passes.
+ 
+STOP AND REPORT
+Do not start another module or unrelated phase. Provide: (1) files created/changed, (2) migrations, (3) endpoints/UI delivered, (4) tests and exact results, (5) build/lint/typecheck results, (6) security and known limitations, (7) external credentials/services still missing, (8) screenshots or reproducible evidence where useful, (9) unresolved [ASSUMPTION], [DECISION REQUIRED], [EXTERNAL DEPENDENCY], [LEGAL REVIEW], (10) Git branch and commit hash/status. Distinguish IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED and EXTERNALLY APPROVED.
+ 
+End by stopping and waiting for the exact user instruction:
+APPROVED – START NEXT MODULE
+PROMPT 7 — Payments
+You are Google Antigravity acting as the senior engineering team for PHILPZO Commerce.
+ 
+PROJECT CONTEXT
+Build PHILPZO Commerce, an India-first enterprise hybrid marketplace combining multi-category standard e-commerce, multi-vendor offers, and capacity-aware hyperlocal quick commerce. Owner/developer: PHILPZO. Founder and Proprietor: Sujan S. Product tagline/brand: THINK BEYOND. CREATE BEYOND. Currency INR (₹). This is a software product under development, not a claim of a live commercial marketplace. Do not invent customers, vendors, contracts, revenue, registrations, approvals or production deployments.
+ 
+GLOBAL ARCHITECTURE
+Use a modular monolith in NestJS/Node.js/TypeScript. PostgreSQL 16 + PostGIS is the transactional source of truth. Redis + BullMQ for cache/jobs. REST + OpenAPI. Next.js/React/TypeScript web apps. Flutter/Dart customer and delivery apps. Tailwind, Radix UI, design tokens and Storybook. TanStack Query, Zustand, React Hook Form and Zod. Prisma or Drizzle (inspect repository and choose one; do not mix casually). S3-compatible object storage + CDN adapter. Search adapter (Meilisearch for low-cost local development; OpenSearch when justified). Docker, Terraform, GitHub Actions, AWS ECS Fargate ap-south-1 target. OpenTelemetry, Prometheus, Grafana, Sentry. Tests: Vitest/Jest, Supertest, Playwright, Testcontainers, k6, Flutter integration tests.
+ 
+PHILPZO DESIGN
+Use Burgundy #55263A, Antique Gold #D6A84B, Warm Ivory #F3EBDD, Charcoal #34302D and White #FFFFFF. Typography: Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono. Build a premium commerce product, not a corporate brochure and not a clone of another marketplace. Responsive, accessible, product-first, mobile-first, coherent states.
+ 
+CURRENT MODULE
+PROMPT 7 — Payments
+OBJECTIVE
+Implement provider-neutral PaymentGateway interface and Razorpay adapter behind configuration. Provide local-only simulated provider labelled unmistakably, blocked in production. Implement payment intent/attempt records, webhook inbox, raw-body signature validation, replay protection, idempotent event processor, payment status reconciliation and refund adapter contract. Use sandbox only if credentials supplied.
+DEPENDENCIES
+Only the phases explicitly approved and verified in the current repository; inspect before assuming.
+ 
+MANDATORY INSPECTION BEFORE CHANGES
+1. Inspect the repository tree, current branch, git status, recent commits, package manifests, existing architecture, env examples, database schema/migrations, tests and documentation.
+2. Identify what is already implemented and verify it. Do not assume previous work is correct.
+3. Produce a short impact plan and list conflicts/risks before editing. Preserve unrelated working code.
+4. If this is a new/empty repository, establish only the minimum foundation required by this module.
+5. Never overwrite configuration blindly. Back up or make targeted edits. Never delete user data or migrations.
+ 
+IMPLEMENTATION SCOPE
+Implement provider-neutral PaymentGateway interface and Razorpay adapter behind configuration. Provide local-only simulated provider labelled unmistakably, blocked in production. Implement payment intent/attempt records, webhook inbox, raw-body signature validation, replay protection, idempotent event processor, payment status reconciliation and refund adapter contract. Use sandbox only if credentials supplied.
+ 
+DATABASE
+As required; create reviewed, reversible migrations.
+Use UTC timestamps, UUID/CUID strategy consistently, INR amounts as integer paise (never floating-point), explicit status enums/state machines, FK constraints, unique constraints, indexes and transaction boundaries. Never store authoritative balances as mutable summary columns. Use append-only financial/audit records.
+ 
+API AND VALIDATION
+Expose versioned REST endpoints under /api/v1. Define DTOs and Zod/class-validator validation consistent with the existing stack. Publish/update OpenAPI. Use pagination, filtering, stable error envelopes, correlation IDs, idempotency keys for money/order mutations, and appropriate status codes. Never trust client-supplied price, commission, tax, stock, role or delivery promise.
+ 
+SECURITY
+Apply least privilege, tenant/vendor/store scoping, server-side authorization, input validation, output minimisation, rate limits and safe logging. Hash passwords with Argon2id; short-lived access JWTs and rotating/revocable refresh tokens. Admin MFA is mandatory before privileged production access. Protect secrets; commit only .env.example with placeholders. Verify webhook signatures and replay/idempotency protection where relevant.
+ 
+UI/UX
+Implement functional interactions, not decorative mockups. Include loading, empty, error, success, disabled and permission-denied states. Keyboard navigation, semantic labels, contrast, responsive layouts and accessible focus. Never use broken image URLs or fabricated operational metrics. Clearly label seed/demo data.
+ 
+TESTING AND VERIFICATION
+Add unit, integration and end-to-end tests appropriate to the scope. Include positive, negative, permission, concurrency and failure-path tests. Run formatter, lint, typecheck, tests, migrations against a disposable test database, and production build. Report exact commands and actual outcomes. Do not claim a test passed unless it was run.
+ 
+DOCUMENTATION
+Update README/setup instructions, architecture decision records where needed, API/OpenAPI docs, env variable reference, migration notes, test instructions and module status. Update a requirement-to-file traceability note.
+ 
+ACCEPTANCE CRITERIA
+Tests cover signature failure, replay, duplicate webhook, timeout, late success, mismatch, partial refund and reconciliation. Never claim live gateway unless sandbox/production provider response proves it.
+ 
+STOP AND REPORT
+Do not start another module or unrelated phase. Provide: (1) files created/changed, (2) migrations, (3) endpoints/UI delivered, (4) tests and exact results, (5) build/lint/typecheck results, (6) security and known limitations, (7) external credentials/services still missing, (8) screenshots or reproducible evidence where useful, (9) unresolved [ASSUMPTION], [DECISION REQUIRED], [EXTERNAL DEPENDENCY], [LEGAL REVIEW], (10) Git branch and commit hash/status. Distinguish IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED and EXTERNALLY APPROVED.
+ 
+End by stopping and waiting for the exact user instruction:
+APPROVED – START NEXT MODULE
+PROMPT 8 — Orders, returns and refunds
+You are Google Antigravity acting as the senior engineering team for PHILPZO Commerce.
+ 
+PROJECT CONTEXT
+Build PHILPZO Commerce, an India-first enterprise hybrid marketplace combining multi-category standard e-commerce, multi-vendor offers, and capacity-aware hyperlocal quick commerce. Owner/developer: PHILPZO. Founder and Proprietor: Sujan S. Product tagline/brand: THINK BEYOND. CREATE BEYOND. Currency INR (₹). This is a software product under development, not a claim of a live commercial marketplace. Do not invent customers, vendors, contracts, revenue, registrations, approvals or production deployments.
+ 
+GLOBAL ARCHITECTURE
+Use a modular monolith in NestJS/Node.js/TypeScript. PostgreSQL 16 + PostGIS is the transactional source of truth. Redis + BullMQ for cache/jobs. REST + OpenAPI. Next.js/React/TypeScript web apps. Flutter/Dart customer and delivery apps. Tailwind, Radix UI, design tokens and Storybook. TanStack Query, Zustand, React Hook Form and Zod. Prisma or Drizzle (inspect repository and choose one; do not mix casually). S3-compatible object storage + CDN adapter. Search adapter (Meilisearch for low-cost local development; OpenSearch when justified). Docker, Terraform, GitHub Actions, AWS ECS Fargate ap-south-1 target. OpenTelemetry, Prometheus, Grafana, Sentry. Tests: Vitest/Jest, Supertest, Playwright, Testcontainers, k6, Flutter integration tests.
+ 
+PHILPZO DESIGN
+Use Burgundy #55263A, Antique Gold #D6A84B, Warm Ivory #F3EBDD, Charcoal #34302D and White #FFFFFF. Typography: Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono. Build a premium commerce product, not a corporate brochure and not a clone of another marketplace. Responsive, accessible, product-first, mobile-first, coherent states.
+ 
+CURRENT MODULE
+PROMPT 8 — Orders, returns and refunds
+OBJECTIVE
+Implement parent customer order, vendor orders and fulfilment orders; explicit state machines; vendor accept/reject; item-level cancellation; partial fulfilment/delivery; return eligibility and reason/evidence; refund orchestration; customer and vendor order views; notifications via outbox. Maintain item snapshots and audit transitions.
+DEPENDENCIES
+Only the phases explicitly approved and verified in the current repository; inspect before assuming.
+ 
+MANDATORY INSPECTION BEFORE CHANGES
+1. Inspect the repository tree, current branch, git status, recent commits, package manifests, existing architecture, env examples, database schema/migrations, tests and documentation.
+2. Identify what is already implemented and verify it. Do not assume previous work is correct.
+3. Produce a short impact plan and list conflicts/risks before editing. Preserve unrelated working code.
+4. If this is a new/empty repository, establish only the minimum foundation required by this module.
+5. Never overwrite configuration blindly. Back up or make targeted edits. Never delete user data or migrations.
+ 
+IMPLEMENTATION SCOPE
+Implement parent customer order, vendor orders and fulfilment orders; explicit state machines; vendor accept/reject; item-level cancellation; partial fulfilment/delivery; return eligibility and reason/evidence; refund orchestration; customer and vendor order views; notifications via outbox. Maintain item snapshots and audit transitions.
+ 
+DATABASE
+As required; create reviewed, reversible migrations.
+Use UTC timestamps, UUID/CUID strategy consistently, INR amounts as integer paise (never floating-point), explicit status enums/state machines, FK constraints, unique constraints, indexes and transaction boundaries. Never store authoritative balances as mutable summary columns. Use append-only financial/audit records.
+ 
+API AND VALIDATION
+Expose versioned REST endpoints under /api/v1. Define DTOs and Zod/class-validator validation consistent with the existing stack. Publish/update OpenAPI. Use pagination, filtering, stable error envelopes, correlation IDs, idempotency keys for money/order mutations, and appropriate status codes. Never trust client-supplied price, commission, tax, stock, role or delivery promise.
+ 
+SECURITY
+Apply least privilege, tenant/vendor/store scoping, server-side authorization, input validation, output minimisation, rate limits and safe logging. Hash passwords with Argon2id; short-lived access JWTs and rotating/revocable refresh tokens. Admin MFA is mandatory before privileged production access. Protect secrets; commit only .env.example with placeholders. Verify webhook signatures and replay/idempotency protection where relevant.
+ 
+UI/UX
+Implement functional interactions, not decorative mockups. Include loading, empty, error, success, disabled and permission-denied states. Keyboard navigation, semantic labels, contrast, responsive layouts and accessible focus. Never use broken image URLs or fabricated operational metrics. Clearly label seed/demo data.
+ 
+TESTING AND VERIFICATION
+Add unit, integration and end-to-end tests appropriate to the scope. Include positive, negative, permission, concurrency and failure-path tests. Run formatter, lint, typecheck, tests, migrations against a disposable test database, and production build. Report exact commands and actual outcomes. Do not claim a test passed unless it was run.
+ 
+DOCUMENTATION
+Update README/setup instructions, architecture decision records where needed, API/OpenAPI docs, env variable reference, migration notes, test instructions and module status. Update a requirement-to-file traceability note.
+ 
+ACCEPTANCE CRITERIA
+End-to-end order with two vendors and both modes; invalid transitions rejected; partial return affects only relevant line; payment/refund state reconciliation works.
+ 
+STOP AND REPORT
+Do not start another module or unrelated phase. Provide: (1) files created/changed, (2) migrations, (3) endpoints/UI delivered, (4) tests and exact results, (5) build/lint/typecheck results, (6) security and known limitations, (7) external credentials/services still missing, (8) screenshots or reproducible evidence where useful, (9) unresolved [ASSUMPTION], [DECISION REQUIRED], [EXTERNAL DEPENDENCY], [LEGAL REVIEW], (10) Git branch and commit hash/status. Distinguish IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED and EXTERNALLY APPROVED.
+ 
+End by stopping and waiting for the exact user instruction:
+APPROVED – START NEXT MODULE
+PROMPT 9 — Standard shipping
+You are Google Antigravity acting as the senior engineering team for PHILPZO Commerce.
+ 
+PROJECT CONTEXT
+Build PHILPZO Commerce, an India-first enterprise hybrid marketplace combining multi-category standard e-commerce, multi-vendor offers, and capacity-aware hyperlocal quick commerce. Owner/developer: PHILPZO. Founder and Proprietor: Sujan S. Product tagline/brand: THINK BEYOND. CREATE BEYOND. Currency INR (₹). This is a software product under development, not a claim of a live commercial marketplace. Do not invent customers, vendors, contracts, revenue, registrations, approvals or production deployments.
+ 
+GLOBAL ARCHITECTURE
+Use a modular monolith in NestJS/Node.js/TypeScript. PostgreSQL 16 + PostGIS is the transactional source of truth. Redis + BullMQ for cache/jobs. REST + OpenAPI. Next.js/React/TypeScript web apps. Flutter/Dart customer and delivery apps. Tailwind, Radix UI, design tokens and Storybook. TanStack Query, Zustand, React Hook Form and Zod. Prisma or Drizzle (inspect repository and choose one; do not mix casually). S3-compatible object storage + CDN adapter. Search adapter (Meilisearch for low-cost local development; OpenSearch when justified). Docker, Terraform, GitHub Actions, AWS ECS Fargate ap-south-1 target. OpenTelemetry, Prometheus, Grafana, Sentry. Tests: Vitest/Jest, Supertest, Playwright, Testcontainers, k6, Flutter integration tests.
+ 
+PHILPZO DESIGN
+Use Burgundy #55263A, Antique Gold #D6A84B, Warm Ivory #F3EBDD, Charcoal #34302D and White #FFFFFF. Typography: Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono. Build a premium commerce product, not a corporate brochure and not a clone of another marketplace. Responsive, accessible, product-first, mobile-first, coherent states.
+ 
+CURRENT MODULE
+PROMPT 9 — Standard shipping
+OBJECTIVE
+Implement CourierProvider adapter contract and normalized shipment/tracking/NDR events. Integrate one provider only if credentials/contract/sandbox are present; otherwise provide an explicitly simulated local adapter. Add label/AWB booking, cancellation, retries, webhook verification and vendor shipment workflow.
+DEPENDENCIES
+Only the phases explicitly approved and verified in the current repository; inspect before assuming.
+ 
+MANDATORY INSPECTION BEFORE CHANGES
+1. Inspect the repository tree, current branch, git status, recent commits, package manifests, existing architecture, env examples, database schema/migrations, tests and documentation.
+2. Identify what is already implemented and verify it. Do not assume previous work is correct.
+3. Produce a short impact plan and list conflicts/risks before editing. Preserve unrelated working code.
+4. If this is a new/empty repository, establish only the minimum foundation required by this module.
+5. Never overwrite configuration blindly. Back up or make targeted edits. Never delete user data or migrations.
+ 
+IMPLEMENTATION SCOPE
+Implement CourierProvider adapter contract and normalized shipment/tracking/NDR events. Integrate one provider only if credentials/contract/sandbox are present; otherwise provide an explicitly simulated local adapter. Add label/AWB booking, cancellation, retries, webhook verification and vendor shipment workflow.
+ 
+DATABASE
+As required; create reviewed, reversible migrations.
+Use UTC timestamps, UUID/CUID strategy consistently, INR amounts as integer paise (never floating-point), explicit status enums/state machines, FK constraints, unique constraints, indexes and transaction boundaries. Never store authoritative balances as mutable summary columns. Use append-only financial/audit records.
+ 
+API AND VALIDATION
+Expose versioned REST endpoints under /api/v1. Define DTOs and Zod/class-validator validation consistent with the existing stack. Publish/update OpenAPI. Use pagination, filtering, stable error envelopes, correlation IDs, idempotency keys for money/order mutations, and appropriate status codes. Never trust client-supplied price, commission, tax, stock, role or delivery promise.
+ 
+SECURITY
+Apply least privilege, tenant/vendor/store scoping, server-side authorization, input validation, output minimisation, rate limits and safe logging. Hash passwords with Argon2id; short-lived access JWTs and rotating/revocable refresh tokens. Admin MFA is mandatory before privileged production access. Protect secrets; commit only .env.example with placeholders. Verify webhook signatures and replay/idempotency protection where relevant.
+ 
+UI/UX
+Implement functional interactions, not decorative mockups. Include loading, empty, error, success, disabled and permission-denied states. Keyboard navigation, semantic labels, contrast, responsive layouts and accessible focus. Never use broken image URLs or fabricated operational metrics. Clearly label seed/demo data.
+ 
+TESTING AND VERIFICATION
+Add unit, integration and end-to-end tests appropriate to the scope. Include positive, negative, permission, concurrency and failure-path tests. Run formatter, lint, typecheck, tests, migrations against a disposable test database, and production build. Report exact commands and actual outcomes. Do not claim a test passed unless it was run.
+ 
+DOCUMENTATION
+Update README/setup instructions, architecture decision records where needed, API/OpenAPI docs, env variable reference, migration notes, test instructions and module status. Update a requirement-to-file traceability note.
+ 
+ACCEPTANCE CRITERIA
+Provider sandbox vs simulated status visible; duplicate courier webhook safe; retry and timeout handling; tracking shows source and last update; no fabricated live status.
+ 
+STOP AND REPORT
+Do not start another module or unrelated phase. Provide: (1) files created/changed, (2) migrations, (3) endpoints/UI delivered, (4) tests and exact results, (5) build/lint/typecheck results, (6) security and known limitations, (7) external credentials/services still missing, (8) screenshots or reproducible evidence where useful, (9) unresolved [ASSUMPTION], [DECISION REQUIRED], [EXTERNAL DEPENDENCY], [LEGAL REVIEW], (10) Git branch and commit hash/status. Distinguish IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED and EXTERNALLY APPROVED.
+ 
+End by stopping and waiting for the exact user instruction:
+APPROVED – START NEXT MODULE
+PROMPT 10 — Quick commerce
+You are Google Antigravity acting as the senior engineering team for PHILPZO Commerce.
+ 
+PROJECT CONTEXT
+Build PHILPZO Commerce, an India-first enterprise hybrid marketplace combining multi-category standard e-commerce, multi-vendor offers, and capacity-aware hyperlocal quick commerce. Owner/developer: PHILPZO. Founder and Proprietor: Sujan S. Product tagline/brand: THINK BEYOND. CREATE BEYOND. Currency INR (₹). This is a software product under development, not a claim of a live commercial marketplace. Do not invent customers, vendors, contracts, revenue, registrations, approvals or production deployments.
+ 
+GLOBAL ARCHITECTURE
+Use a modular monolith in NestJS/Node.js/TypeScript. PostgreSQL 16 + PostGIS is the transactional source of truth. Redis + BullMQ for cache/jobs. REST + OpenAPI. Next.js/React/TypeScript web apps. Flutter/Dart customer and delivery apps. Tailwind, Radix UI, design tokens and Storybook. TanStack Query, Zustand, React Hook Form and Zod. Prisma or Drizzle (inspect repository and choose one; do not mix casually). S3-compatible object storage + CDN adapter. Search adapter (Meilisearch for low-cost local development; OpenSearch when justified). Docker, Terraform, GitHub Actions, AWS ECS Fargate ap-south-1 target. OpenTelemetry, Prometheus, Grafana, Sentry. Tests: Vitest/Jest, Supertest, Playwright, Testcontainers, k6, Flutter integration tests.
+ 
+PHILPZO DESIGN
+Use Burgundy #55263A, Antique Gold #D6A84B, Warm Ivory #F3EBDD, Charcoal #34302D and White #FFFFFF. Typography: Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono. Build a premium commerce product, not a corporate brochure and not a clone of another marketplace. Responsive, accessible, product-first, mobile-first, coherent states.
+ 
+CURRENT MODULE
+PROMPT 10 — Quick commerce
+OBJECTIVE
+Implement stores, PostGIS service zones, operating hours, delivery slots, store capacity, pick/pack capacity, serviceability, distance/ETA estimation adapter and per-zone configurable delivery promise. Route eligible line items to local stores; others to standard shipping. Support no-service and capacity-full states.
+DEPENDENCIES
+Only the phases explicitly approved and verified in the current repository; inspect before assuming.
+ 
+MANDATORY INSPECTION BEFORE CHANGES
+1. Inspect the repository tree, current branch, git status, recent commits, package manifests, existing architecture, env examples, database schema/migrations, tests and documentation.
+2. Identify what is already implemented and verify it. Do not assume previous work is correct.
+3. Produce a short impact plan and list conflicts/risks before editing. Preserve unrelated working code.
+4. If this is a new/empty repository, establish only the minimum foundation required by this module.
+5. Never overwrite configuration blindly. Back up or make targeted edits. Never delete user data or migrations.
+ 
+IMPLEMENTATION SCOPE
+Implement stores, PostGIS service zones, operating hours, delivery slots, store capacity, pick/pack capacity, serviceability, distance/ETA estimation adapter and per-zone configurable delivery promise. Route eligible line items to local stores; others to standard shipping. Support no-service and capacity-full states.
+ 
+DATABASE
+As required; create reviewed, reversible migrations.
+Use UTC timestamps, UUID/CUID strategy consistently, INR amounts as integer paise (never floating-point), explicit status enums/state machines, FK constraints, unique constraints, indexes and transaction boundaries. Never store authoritative balances as mutable summary columns. Use append-only financial/audit records.
+ 
+API AND VALIDATION
+Expose versioned REST endpoints under /api/v1. Define DTOs and Zod/class-validator validation consistent with the existing stack. Publish/update OpenAPI. Use pagination, filtering, stable error envelopes, correlation IDs, idempotency keys for money/order mutations, and appropriate status codes. Never trust client-supplied price, commission, tax, stock, role or delivery promise.
+ 
+SECURITY
+Apply least privilege, tenant/vendor/store scoping, server-side authorization, input validation, output minimisation, rate limits and safe logging. Hash passwords with Argon2id; short-lived access JWTs and rotating/revocable refresh tokens. Admin MFA is mandatory before privileged production access. Protect secrets; commit only .env.example with placeholders. Verify webhook signatures and replay/idempotency protection where relevant.
+ 
+UI/UX
+Implement functional interactions, not decorative mockups. Include loading, empty, error, success, disabled and permission-denied states. Keyboard navigation, semantic labels, contrast, responsive layouts and accessible focus. Never use broken image URLs or fabricated operational metrics. Clearly label seed/demo data.
+ 
+TESTING AND VERIFICATION
+Add unit, integration and end-to-end tests appropriate to the scope. Include positive, negative, permission, concurrency and failure-path tests. Run formatter, lint, typecheck, tests, migrations against a disposable test database, and production build. Report exact commands and actual outcomes. Do not claim a test passed unless it was run.
+ 
+DOCUMENTATION
+Update README/setup instructions, architecture decision records where needed, API/OpenAPI docs, env variable reference, migration notes, test instructions and module status. Update a requirement-to-file traceability note.
+ 
+ACCEPTANCE CRITERIA
+Geospatial boundary tests, overlapping zones, closed store, capacity exhaustion, no eligible rider and mixed fulfilment. No universal 10-minute claim; displayed promise backed by current configuration/capacity.
+ 
+STOP AND REPORT
+Do not start another module or unrelated phase. Provide: (1) files created/changed, (2) migrations, (3) endpoints/UI delivered, (4) tests and exact results, (5) build/lint/typecheck results, (6) security and known limitations, (7) external credentials/services still missing, (8) screenshots or reproducible evidence where useful, (9) unresolved [ASSUMPTION], [DECISION REQUIRED], [EXTERNAL DEPENDENCY], [LEGAL REVIEW], (10) Git branch and commit hash/status. Distinguish IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED and EXTERNALLY APPROVED.
+ 
+End by stopping and waiting for the exact user instruction:
+APPROVED – START NEXT MODULE
+PROMPT 11 — Delivery applications
+You are Google Antigravity acting as the senior engineering team for PHILPZO Commerce.
+ 
+PROJECT CONTEXT
+Build PHILPZO Commerce, an India-first enterprise hybrid marketplace combining multi-category standard e-commerce, multi-vendor offers, and capacity-aware hyperlocal quick commerce. Owner/developer: PHILPZO. Founder and Proprietor: Sujan S. Product tagline/brand: THINK BEYOND. CREATE BEYOND. Currency INR (₹). This is a software product under development, not a claim of a live commercial marketplace. Do not invent customers, vendors, contracts, revenue, registrations, approvals or production deployments.
+ 
+GLOBAL ARCHITECTURE
+Use a modular monolith in NestJS/Node.js/TypeScript. PostgreSQL 16 + PostGIS is the transactional source of truth. Redis + BullMQ for cache/jobs. REST + OpenAPI. Next.js/React/TypeScript web apps. Flutter/Dart customer and delivery apps. Tailwind, Radix UI, design tokens and Storybook. TanStack Query, Zustand, React Hook Form and Zod. Prisma or Drizzle (inspect repository and choose one; do not mix casually). S3-compatible object storage + CDN adapter. Search adapter (Meilisearch for low-cost local development; OpenSearch when justified). Docker, Terraform, GitHub Actions, AWS ECS Fargate ap-south-1 target. OpenTelemetry, Prometheus, Grafana, Sentry. Tests: Vitest/Jest, Supertest, Playwright, Testcontainers, k6, Flutter integration tests.
+ 
+PHILPZO DESIGN
+Use Burgundy #55263A, Antique Gold #D6A84B, Warm Ivory #F3EBDD, Charcoal #34302D and White #FFFFFF. Typography: Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono. Build a premium commerce product, not a corporate brochure and not a clone of another marketplace. Responsive, accessible, product-first, mobile-first, coherent states.
+ 
+CURRENT MODULE
+PROMPT 11 — Delivery applications
+OBJECTIVE
+Build Flutter delivery app with auth, KYC state, duty shift, availability, assignment accept/decline, pickup checklist, navigation handoff, status events, proof of delivery, exception/NDR, earnings and push. Location only during active duty/assignment; permissions and retention are explicit. Implement dispatch/assignment APIs and reassignment audit.
+DEPENDENCIES
+Only the phases explicitly approved and verified in the current repository; inspect before assuming.
+ 
+MANDATORY INSPECTION BEFORE CHANGES
+1. Inspect the repository tree, current branch, git status, recent commits, package manifests, existing architecture, env examples, database schema/migrations, tests and documentation.
+2. Identify what is already implemented and verify it. Do not assume previous work is correct.
+3. Produce a short impact plan and list conflicts/risks before editing. Preserve unrelated working code.
+4. If this is a new/empty repository, establish only the minimum foundation required by this module.
+5. Never overwrite configuration blindly. Back up or make targeted edits. Never delete user data or migrations.
+ 
+IMPLEMENTATION SCOPE
+Build Flutter delivery app with auth, KYC state, duty shift, availability, assignment accept/decline, pickup checklist, navigation handoff, status events, proof of delivery, exception/NDR, earnings and push. Location only during active duty/assignment; permissions and retention are explicit. Implement dispatch/assignment APIs and reassignment audit.
+ 
+DATABASE
+As required; create reviewed, reversible migrations.
+Use UTC timestamps, UUID/CUID strategy consistently, INR amounts as integer paise (never floating-point), explicit status enums/state machines, FK constraints, unique constraints, indexes and transaction boundaries. Never store authoritative balances as mutable summary columns. Use append-only financial/audit records.
+ 
+API AND VALIDATION
+Expose versioned REST endpoints under /api/v1. Define DTOs and Zod/class-validator validation consistent with the existing stack. Publish/update OpenAPI. Use pagination, filtering, stable error envelopes, correlation IDs, idempotency keys for money/order mutations, and appropriate status codes. Never trust client-supplied price, commission, tax, stock, role or delivery promise.
+ 
+SECURITY
+Apply least privilege, tenant/vendor/store scoping, server-side authorization, input validation, output minimisation, rate limits and safe logging. Hash passwords with Argon2id; short-lived access JWTs and rotating/revocable refresh tokens. Admin MFA is mandatory before privileged production access. Protect secrets; commit only .env.example with placeholders. Verify webhook signatures and replay/idempotency protection where relevant.
+ 
+UI/UX
+Implement functional interactions, not decorative mockups. Include loading, empty, error, success, disabled and permission-denied states. Keyboard navigation, semantic labels, contrast, responsive layouts and accessible focus. Never use broken image URLs or fabricated operational metrics. Clearly label seed/demo data.
+ 
+TESTING AND VERIFICATION
+Add unit, integration and end-to-end tests appropriate to the scope. Include positive, negative, permission, concurrency and failure-path tests. Run formatter, lint, typecheck, tests, migrations against a disposable test database, and production build. Report exact commands and actual outcomes. Do not claim a test passed unless it was run.
+ 
+DOCUMENTATION
+Update README/setup instructions, architecture decision records where needed, API/OpenAPI docs, env variable reference, migration notes, test instructions and module status. Update a requirement-to-file traceability note.
+ 
+ACCEPTANCE CRITERIA
+Assignment access restricted to assigned partner; duplicate accept race safe; location stops off duty; denied permission graceful; delivery proof auditable.
+ 
+STOP AND REPORT
+Do not start another module or unrelated phase. Provide: (1) files created/changed, (2) migrations, (3) endpoints/UI delivered, (4) tests and exact results, (5) build/lint/typecheck results, (6) security and known limitations, (7) external credentials/services still missing, (8) screenshots or reproducible evidence where useful, (9) unresolved [ASSUMPTION], [DECISION REQUIRED], [EXTERNAL DEPENDENCY], [LEGAL REVIEW], (10) Git branch and commit hash/status. Distinguish IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED and EXTERNALLY APPROVED.
+ 
+End by stopping and waiting for the exact user instruction:
+APPROVED – START NEXT MODULE
+PROMPT 12 — Admin console and analytics
+You are Google Antigravity acting as the senior engineering team for PHILPZO Commerce.
+ 
+PROJECT CONTEXT
+Build PHILPZO Commerce, an India-first enterprise hybrid marketplace combining multi-category standard e-commerce, multi-vendor offers, and capacity-aware hyperlocal quick commerce. Owner/developer: PHILPZO. Founder and Proprietor: Sujan S. Product tagline/brand: THINK BEYOND. CREATE BEYOND. Currency INR (₹). This is a software product under development, not a claim of a live commercial marketplace. Do not invent customers, vendors, contracts, revenue, registrations, approvals or production deployments.
+ 
+GLOBAL ARCHITECTURE
+Use a modular monolith in NestJS/Node.js/TypeScript. PostgreSQL 16 + PostGIS is the transactional source of truth. Redis + BullMQ for cache/jobs. REST + OpenAPI. Next.js/React/TypeScript web apps. Flutter/Dart customer and delivery apps. Tailwind, Radix UI, design tokens and Storybook. TanStack Query, Zustand, React Hook Form and Zod. Prisma or Drizzle (inspect repository and choose one; do not mix casually). S3-compatible object storage + CDN adapter. Search adapter (Meilisearch for low-cost local development; OpenSearch when justified). Docker, Terraform, GitHub Actions, AWS ECS Fargate ap-south-1 target. OpenTelemetry, Prometheus, Grafana, Sentry. Tests: Vitest/Jest, Supertest, Playwright, Testcontainers, k6, Flutter integration tests.
+ 
+PHILPZO DESIGN
+Use Burgundy #55263A, Antique Gold #D6A84B, Warm Ivory #F3EBDD, Charcoal #34302D and White #FFFFFF. Typography: Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono. Build a premium commerce product, not a corporate brochure and not a clone of another marketplace. Responsive, accessible, product-first, mobile-first, coherent states.
+ 
+CURRENT MODULE
+PROMPT 12 — Admin console and analytics
+OBJECTIVE
+Build role-specific admin console for vendor/KYC, catalog moderation, orders, refunds, finance, settlement, fraud, support, feature flags, configuration and audit. Implement analytics read models/materialized views from real events. Add vendor-filtered dashboard and exports. No hardcoded real-looking stats.
+DEPENDENCIES
+Only the phases explicitly approved and verified in the current repository; inspect before assuming.
+ 
+MANDATORY INSPECTION BEFORE CHANGES
+1. Inspect the repository tree, current branch, git status, recent commits, package manifests, existing architecture, env examples, database schema/migrations, tests and documentation.
+2. Identify what is already implemented and verify it. Do not assume previous work is correct.
+3. Produce a short impact plan and list conflicts/risks before editing. Preserve unrelated working code.
+4. If this is a new/empty repository, establish only the minimum foundation required by this module.
+5. Never overwrite configuration blindly. Back up or make targeted edits. Never delete user data or migrations.
+ 
+IMPLEMENTATION SCOPE
+Build role-specific admin console for vendor/KYC, catalog moderation, orders, refunds, finance, settlement, fraud, support, feature flags, configuration and audit. Implement analytics read models/materialized views from real events. Add vendor-filtered dashboard and exports. No hardcoded real-looking stats.
+ 
+DATABASE
+As required; create reviewed, reversible migrations.
+Use UTC timestamps, UUID/CUID strategy consistently, INR amounts as integer paise (never floating-point), explicit status enums/state machines, FK constraints, unique constraints, indexes and transaction boundaries. Never store authoritative balances as mutable summary columns. Use append-only financial/audit records.
+ 
+API AND VALIDATION
+Expose versioned REST endpoints under /api/v1. Define DTOs and Zod/class-validator validation consistent with the existing stack. Publish/update OpenAPI. Use pagination, filtering, stable error envelopes, correlation IDs, idempotency keys for money/order mutations, and appropriate status codes. Never trust client-supplied price, commission, tax, stock, role or delivery promise.
+ 
+SECURITY
+Apply least privilege, tenant/vendor/store scoping, server-side authorization, input validation, output minimisation, rate limits and safe logging. Hash passwords with Argon2id; short-lived access JWTs and rotating/revocable refresh tokens. Admin MFA is mandatory before privileged production access. Protect secrets; commit only .env.example with placeholders. Verify webhook signatures and replay/idempotency protection where relevant.
+ 
+UI/UX
+Implement functional interactions, not decorative mockups. Include loading, empty, error, success, disabled and permission-denied states. Keyboard navigation, semantic labels, contrast, responsive layouts and accessible focus. Never use broken image URLs or fabricated operational metrics. Clearly label seed/demo data.
+ 
+TESTING AND VERIFICATION
+Add unit, integration and end-to-end tests appropriate to the scope. Include positive, negative, permission, concurrency and failure-path tests. Run formatter, lint, typecheck, tests, migrations against a disposable test database, and production build. Report exact commands and actual outcomes. Do not claim a test passed unless it was run.
+ 
+DOCUMENTATION
+Update README/setup instructions, architecture decision records where needed, API/OpenAPI docs, env variable reference, migration notes, test instructions and module status. Update a requirement-to-file traceability note.
+ 
+ACCEPTANCE CRITERIA
+RBAC matrix tested per role; finance actions approved/audited; analytics trace to source/time window; demo mode visibly labelled; auditor read-only.
+ 
+STOP AND REPORT
+Do not start another module or unrelated phase. Provide: (1) files created/changed, (2) migrations, (3) endpoints/UI delivered, (4) tests and exact results, (5) build/lint/typecheck results, (6) security and known limitations, (7) external credentials/services still missing, (8) screenshots or reproducible evidence where useful, (9) unresolved [ASSUMPTION], [DECISION REQUIRED], [EXTERNAL DEPENDENCY], [LEGAL REVIEW], (10) Git branch and commit hash/status. Distinguish IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED and EXTERNALLY APPROVED.
+ 
+End by stopping and waiting for the exact user instruction:
+APPROVED – START NEXT MODULE
+PROMPT 13 — Customer Android and iOS
+You are Google Antigravity acting as the senior engineering team for PHILPZO Commerce.
+ 
+PROJECT CONTEXT
+Build PHILPZO Commerce, an India-first enterprise hybrid marketplace combining multi-category standard e-commerce, multi-vendor offers, and capacity-aware hyperlocal quick commerce. Owner/developer: PHILPZO. Founder and Proprietor: Sujan S. Product tagline/brand: THINK BEYOND. CREATE BEYOND. Currency INR (₹). This is a software product under development, not a claim of a live commercial marketplace. Do not invent customers, vendors, contracts, revenue, registrations, approvals or production deployments.
+ 
+GLOBAL ARCHITECTURE
+Use a modular monolith in NestJS/Node.js/TypeScript. PostgreSQL 16 + PostGIS is the transactional source of truth. Redis + BullMQ for cache/jobs. REST + OpenAPI. Next.js/React/TypeScript web apps. Flutter/Dart customer and delivery apps. Tailwind, Radix UI, design tokens and Storybook. TanStack Query, Zustand, React Hook Form and Zod. Prisma or Drizzle (inspect repository and choose one; do not mix casually). S3-compatible object storage + CDN adapter. Search adapter (Meilisearch for low-cost local development; OpenSearch when justified). Docker, Terraform, GitHub Actions, AWS ECS Fargate ap-south-1 target. OpenTelemetry, Prometheus, Grafana, Sentry. Tests: Vitest/Jest, Supertest, Playwright, Testcontainers, k6, Flutter integration tests.
+ 
+PHILPZO DESIGN
+Use Burgundy #55263A, Antique Gold #D6A84B, Warm Ivory #F3EBDD, Charcoal #34302D and White #FFFFFF. Typography: Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono. Build a premium commerce product, not a corporate brochure and not a clone of another marketplace. Responsive, accessible, product-first, mobile-first, coherent states.
+ 
+CURRENT MODULE
+PROMPT 13 — Customer Android and iOS
+OBJECTIVE
+Build Flutter customer app for onboarding, browse/category/search, product/offer comparison, cart, checkout, payments, order history, tracking, returns/refunds, profile/address, reviews/support, push and deep links. Match web core flows and accessible mobile patterns.
+DEPENDENCIES
+Only the phases explicitly approved and verified in the current repository; inspect before assuming.
+ 
+MANDATORY INSPECTION BEFORE CHANGES
+1. Inspect the repository tree, current branch, git status, recent commits, package manifests, existing architecture, env examples, database schema/migrations, tests and documentation.
+2. Identify what is already implemented and verify it. Do not assume previous work is correct.
+3. Produce a short impact plan and list conflicts/risks before editing. Preserve unrelated working code.
+4. If this is a new/empty repository, establish only the minimum foundation required by this module.
+5. Never overwrite configuration blindly. Back up or make targeted edits. Never delete user data or migrations.
+ 
+IMPLEMENTATION SCOPE
+Build Flutter customer app for onboarding, browse/category/search, product/offer comparison, cart, checkout, payments, order history, tracking, returns/refunds, profile/address, reviews/support, push and deep links. Match web core flows and accessible mobile patterns.
+ 
+DATABASE
+As required; create reviewed, reversible migrations.
+Use UTC timestamps, UUID/CUID strategy consistently, INR amounts as integer paise (never floating-point), explicit status enums/state machines, FK constraints, unique constraints, indexes and transaction boundaries. Never store authoritative balances as mutable summary columns. Use append-only financial/audit records.
+ 
+API AND VALIDATION
+Expose versioned REST endpoints under /api/v1. Define DTOs and Zod/class-validator validation consistent with the existing stack. Publish/update OpenAPI. Use pagination, filtering, stable error envelopes, correlation IDs, idempotency keys for money/order mutations, and appropriate status codes. Never trust client-supplied price, commission, tax, stock, role or delivery promise.
+ 
+SECURITY
+Apply least privilege, tenant/vendor/store scoping, server-side authorization, input validation, output minimisation, rate limits and safe logging. Hash passwords with Argon2id; short-lived access JWTs and rotating/revocable refresh tokens. Admin MFA is mandatory before privileged production access. Protect secrets; commit only .env.example with placeholders. Verify webhook signatures and replay/idempotency protection where relevant.
+ 
+UI/UX
+Implement functional interactions, not decorative mockups. Include loading, empty, error, success, disabled and permission-denied states. Keyboard navigation, semantic labels, contrast, responsive layouts and accessible focus. Never use broken image URLs or fabricated operational metrics. Clearly label seed/demo data.
+ 
+TESTING AND VERIFICATION
+Add unit, integration and end-to-end tests appropriate to the scope. Include positive, negative, permission, concurrency and failure-path tests. Run formatter, lint, typecheck, tests, migrations against a disposable test database, and production build. Report exact commands and actual outcomes. Do not claim a test passed unless it was run.
+ 
+DOCUMENTATION
+Update README/setup instructions, architecture decision records where needed, API/OpenAPI docs, env variable reference, migration notes, test instructions and module status. Update a requirement-to-file traceability note.
+ 
+ACCEPTANCE CRITERIA
+Flutter analyzer/tests pass; Android/iOS build where toolchains available; critical journeys integration tested; no false offline checkout; permission and network failure states work.
+ 
+STOP AND REPORT
+Do not start another module or unrelated phase. Provide: (1) files created/changed, (2) migrations, (3) endpoints/UI delivered, (4) tests and exact results, (5) build/lint/typecheck results, (6) security and known limitations, (7) external credentials/services still missing, (8) screenshots or reproducible evidence where useful, (9) unresolved [ASSUMPTION], [DECISION REQUIRED], [EXTERNAL DEPENDENCY], [LEGAL REVIEW], (10) Git branch and commit hash/status. Distinguish IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED and EXTERNALLY APPROVED.
+ 
+End by stopping and waiting for the exact user instruction:
+APPROVED – START NEXT MODULE
+PROMPT 14 — Testing and security hardening
+You are Google Antigravity acting as the senior engineering team for PHILPZO Commerce.
+ 
+PROJECT CONTEXT
+Build PHILPZO Commerce, an India-first enterprise hybrid marketplace combining multi-category standard e-commerce, multi-vendor offers, and capacity-aware hyperlocal quick commerce. Owner/developer: PHILPZO. Founder and Proprietor: Sujan S. Product tagline/brand: THINK BEYOND. CREATE BEYOND. Currency INR (₹). This is a software product under development, not a claim of a live commercial marketplace. Do not invent customers, vendors, contracts, revenue, registrations, approvals or production deployments.
+ 
+GLOBAL ARCHITECTURE
+Use a modular monolith in NestJS/Node.js/TypeScript. PostgreSQL 16 + PostGIS is the transactional source of truth. Redis + BullMQ for cache/jobs. REST + OpenAPI. Next.js/React/TypeScript web apps. Flutter/Dart customer and delivery apps. Tailwind, Radix UI, design tokens and Storybook. TanStack Query, Zustand, React Hook Form and Zod. Prisma or Drizzle (inspect repository and choose one; do not mix casually). S3-compatible object storage + CDN adapter. Search adapter (Meilisearch for low-cost local development; OpenSearch when justified). Docker, Terraform, GitHub Actions, AWS ECS Fargate ap-south-1 target. OpenTelemetry, Prometheus, Grafana, Sentry. Tests: Vitest/Jest, Supertest, Playwright, Testcontainers, k6, Flutter integration tests.
+ 
+PHILPZO DESIGN
+Use Burgundy #55263A, Antique Gold #D6A84B, Warm Ivory #F3EBDD, Charcoal #34302D and White #FFFFFF. Typography: Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono. Build a premium commerce product, not a corporate brochure and not a clone of another marketplace. Responsive, accessible, product-first, mobile-first, coherent states.
+ 
+CURRENT MODULE
+PROMPT 14 — Testing and security hardening
+OBJECTIVE
+Run full functional regression and build a quality evidence pack. Add Testcontainers DB tests, API auth/tenant tests, Playwright web E2E, Flutter integration tests, k6 load tests, dependency/SAST scans, threat-model review, secrets scan, privacy/location review, backup restore and webhook/payment failure drills. Fix findings, do not suppress without rationale.
+DEPENDENCIES
+Only the phases explicitly approved and verified in the current repository; inspect before assuming.
+ 
+MANDATORY INSPECTION BEFORE CHANGES
+1. Inspect the repository tree, current branch, git status, recent commits, package manifests, existing architecture, env examples, database schema/migrations, tests and documentation.
+2. Identify what is already implemented and verify it. Do not assume previous work is correct.
+3. Produce a short impact plan and list conflicts/risks before editing. Preserve unrelated working code.
+4. If this is a new/empty repository, establish only the minimum foundation required by this module.
+5. Never overwrite configuration blindly. Back up or make targeted edits. Never delete user data or migrations.
+ 
+IMPLEMENTATION SCOPE
+Run full functional regression and build a quality evidence pack. Add Testcontainers DB tests, API auth/tenant tests, Playwright web E2E, Flutter integration tests, k6 load tests, dependency/SAST scans, threat-model review, secrets scan, privacy/location review, backup restore and webhook/payment failure drills. Fix findings, do not suppress without rationale.
+ 
+DATABASE
+As required; create reviewed, reversible migrations.
+Use UTC timestamps, UUID/CUID strategy consistently, INR amounts as integer paise (never floating-point), explicit status enums/state machines, FK constraints, unique constraints, indexes and transaction boundaries. Never store authoritative balances as mutable summary columns. Use append-only financial/audit records.
+ 
+API AND VALIDATION
+Expose versioned REST endpoints under /api/v1. Define DTOs and Zod/class-validator validation consistent with the existing stack. Publish/update OpenAPI. Use pagination, filtering, stable error envelopes, correlation IDs, idempotency keys for money/order mutations, and appropriate status codes. Never trust client-supplied price, commission, tax, stock, role or delivery promise.
+ 
+SECURITY
+Apply least privilege, tenant/vendor/store scoping, server-side authorization, input validation, output minimisation, rate limits and safe logging. Hash passwords with Argon2id; short-lived access JWTs and rotating/revocable refresh tokens. Admin MFA is mandatory before privileged production access. Protect secrets; commit only .env.example with placeholders. Verify webhook signatures and replay/idempotency protection where relevant.
+ 
+UI/UX
+Implement functional interactions, not decorative mockups. Include loading, empty, error, success, disabled and permission-denied states. Keyboard navigation, semantic labels, contrast, responsive layouts and accessible focus. Never use broken image URLs or fabricated operational metrics. Clearly label seed/demo data.
+ 
+TESTING AND VERIFICATION
+Add unit, integration and end-to-end tests appropriate to the scope. Include positive, negative, permission, concurrency and failure-path tests. Run formatter, lint, typecheck, tests, migrations against a disposable test database, and production build. Report exact commands and actual outcomes. Do not claim a test passed unless it was run.
+ 
+DOCUMENTATION
+Update README/setup instructions, architecture decision records where needed, API/OpenAPI docs, env variable reference, migration notes, test instructions and module status. Update a requirement-to-file traceability note.
+ 
+ACCEPTANCE CRITERIA
+All critical workflows tested; no open critical/high vulnerabilities for launch candidate; performance measured with environment/results; restore proven; tests reproducible and CI gates enforced.
+ 
+STOP AND REPORT
+Do not start another module or unrelated phase. Provide: (1) files created/changed, (2) migrations, (3) endpoints/UI delivered, (4) tests and exact results, (5) build/lint/typecheck results, (6) security and known limitations, (7) external credentials/services still missing, (8) screenshots or reproducible evidence where useful, (9) unresolved [ASSUMPTION], [DECISION REQUIRED], [EXTERNAL DEPENDENCY], [LEGAL REVIEW], (10) Git branch and commit hash/status. Distinguish IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED and EXTERNALLY APPROVED.
+ 
+End by stopping and waiting for the exact user instruction:
+APPROVED – START NEXT MODULE
+PROMPT 15 — Production infrastructure and deployment
+You are Google Antigravity acting as the senior engineering team for PHILPZO Commerce.
+ 
+PROJECT CONTEXT
+Build PHILPZO Commerce, an India-first enterprise hybrid marketplace combining multi-category standard e-commerce, multi-vendor offers, and capacity-aware hyperlocal quick commerce. Owner/developer: PHILPZO. Founder and Proprietor: Sujan S. Product tagline/brand: THINK BEYOND. CREATE BEYOND. Currency INR (₹). This is a software product under development, not a claim of a live commercial marketplace. Do not invent customers, vendors, contracts, revenue, registrations, approvals or production deployments.
+ 
+GLOBAL ARCHITECTURE
+Use a modular monolith in NestJS/Node.js/TypeScript. PostgreSQL 16 + PostGIS is the transactional source of truth. Redis + BullMQ for cache/jobs. REST + OpenAPI. Next.js/React/TypeScript web apps. Flutter/Dart customer and delivery apps. Tailwind, Radix UI, design tokens and Storybook. TanStack Query, Zustand, React Hook Form and Zod. Prisma or Drizzle (inspect repository and choose one; do not mix casually). S3-compatible object storage + CDN adapter. Search adapter (Meilisearch for low-cost local development; OpenSearch when justified). Docker, Terraform, GitHub Actions, AWS ECS Fargate ap-south-1 target. OpenTelemetry, Prometheus, Grafana, Sentry. Tests: Vitest/Jest, Supertest, Playwright, Testcontainers, k6, Flutter integration tests.
+ 
+PHILPZO DESIGN
+Use Burgundy #55263A, Antique Gold #D6A84B, Warm Ivory #F3EBDD, Charcoal #34302D and White #FFFFFF. Typography: Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono. Build a premium commerce product, not a corporate brochure and not a clone of another marketplace. Responsive, accessible, product-first, mobile-first, coherent states.
+ 
+CURRENT MODULE
+PROMPT 15 — Production infrastructure and deployment
+OBJECTIVE
+Prepare Terraform and GitHub Actions for AWS ap-south-1 ECS Fargate, RDS PostgreSQL/PostGIS, Redis, S3/CDN/WAF, secrets, network segmentation, TLS/domain, staging and production. Add safe migration/rollback, blue-green/canary strategy where practical, logs/traces/metrics/alerts, backup/PITR and disaster recovery runbooks. Do not deploy or incur cost without explicit approval.
+DEPENDENCIES
+Only the phases explicitly approved and verified in the current repository; inspect before assuming.
+ 
+MANDATORY INSPECTION BEFORE CHANGES
+1. Inspect the repository tree, current branch, git status, recent commits, package manifests, existing architecture, env examples, database schema/migrations, tests and documentation.
+2. Identify what is already implemented and verify it. Do not assume previous work is correct.
+3. Produce a short impact plan and list conflicts/risks before editing. Preserve unrelated working code.
+4. If this is a new/empty repository, establish only the minimum foundation required by this module.
+5. Never overwrite configuration blindly. Back up or make targeted edits. Never delete user data or migrations.
+ 
+IMPLEMENTATION SCOPE
+Prepare Terraform and GitHub Actions for AWS ap-south-1 ECS Fargate, RDS PostgreSQL/PostGIS, Redis, S3/CDN/WAF, secrets, network segmentation, TLS/domain, staging and production. Add safe migration/rollback, blue-green/canary strategy where practical, logs/traces/metrics/alerts, backup/PITR and disaster recovery runbooks. Do not deploy or incur cost without explicit approval.
+ 
+DATABASE
+As required; create reviewed, reversible migrations.
+Use UTC timestamps, UUID/CUID strategy consistently, INR amounts as integer paise (never floating-point), explicit status enums/state machines, FK constraints, unique constraints, indexes and transaction boundaries. Never store authoritative balances as mutable summary columns. Use append-only financial/audit records.
+ 
+API AND VALIDATION
+Expose versioned REST endpoints under /api/v1. Define DTOs and Zod/class-validator validation consistent with the existing stack. Publish/update OpenAPI. Use pagination, filtering, stable error envelopes, correlation IDs, idempotency keys for money/order mutations, and appropriate status codes. Never trust client-supplied price, commission, tax, stock, role or delivery promise.
+ 
+SECURITY
+Apply least privilege, tenant/vendor/store scoping, server-side authorization, input validation, output minimisation, rate limits and safe logging. Hash passwords with Argon2id; short-lived access JWTs and rotating/revocable refresh tokens. Admin MFA is mandatory before privileged production access. Protect secrets; commit only .env.example with placeholders. Verify webhook signatures and replay/idempotency protection where relevant.
+ 
+UI/UX
+Implement functional interactions, not decorative mockups. Include loading, empty, error, success, disabled and permission-denied states. Keyboard navigation, semantic labels, contrast, responsive layouts and accessible focus. Never use broken image URLs or fabricated operational metrics. Clearly label seed/demo data.
+ 
+TESTING AND VERIFICATION
+Add unit, integration and end-to-end tests appropriate to the scope. Include positive, negative, permission, concurrency and failure-path tests. Run formatter, lint, typecheck, tests, migrations against a disposable test database, and production build. Report exact commands and actual outcomes. Do not claim a test passed unless it was run.
+ 
+DOCUMENTATION
+Update README/setup instructions, architecture decision records where needed, API/OpenAPI docs, env variable reference, migration notes, test instructions and module status. Update a requirement-to-file traceability note.
+ 
+ACCEPTANCE CRITERIA
+Plan output reviewed; secrets managed; staging smoke test; restore drill; rollback documented; production go-live checklist signed by owner and external providers/legal reviewers. No claim of deployed unless deployment evidence exists.
+ 
+STOP AND REPORT
+Do not start another module or unrelated phase. Provide: (1) files created/changed, (2) migrations, (3) endpoints/UI delivered, (4) tests and exact results, (5) build/lint/typecheck results, (6) security and known limitations, (7) external credentials/services still missing, (8) screenshots or reproducible evidence where useful, (9) unresolved [ASSUMPTION], [DECISION REQUIRED], [EXTERNAL DEPENDENCY], [LEGAL REVIEW], (10) Git branch and commit hash/status. Distinguish IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED and EXTERNALLY APPROVED.
+ 
+End by stopping and waiting for the exact user instruction:
+APPROVED – START NEXT MODULE
+PROMPT 16 — Advanced AI and intelligence
+You are Google Antigravity acting as the senior engineering team for PHILPZO Commerce.
+ 
+PROJECT CONTEXT
+Build PHILPZO Commerce, an India-first enterprise hybrid marketplace combining multi-category standard e-commerce, multi-vendor offers, and capacity-aware hyperlocal quick commerce. Owner/developer: PHILPZO. Founder and Proprietor: Sujan S. Product tagline/brand: THINK BEYOND. CREATE BEYOND. Currency INR (₹). This is a software product under development, not a claim of a live commercial marketplace. Do not invent customers, vendors, contracts, revenue, registrations, approvals or production deployments.
+ 
+GLOBAL ARCHITECTURE
+Use a modular monolith in NestJS/Node.js/TypeScript. PostgreSQL 16 + PostGIS is the transactional source of truth. Redis + BullMQ for cache/jobs. REST + OpenAPI. Next.js/React/TypeScript web apps. Flutter/Dart customer and delivery apps. Tailwind, Radix UI, design tokens and Storybook. TanStack Query, Zustand, React Hook Form and Zod. Prisma or Drizzle (inspect repository and choose one; do not mix casually). S3-compatible object storage + CDN adapter. Search adapter (Meilisearch for low-cost local development; OpenSearch when justified). Docker, Terraform, GitHub Actions, AWS ECS Fargate ap-south-1 target. OpenTelemetry, Prometheus, Grafana, Sentry. Tests: Vitest/Jest, Supertest, Playwright, Testcontainers, k6, Flutter integration tests.
+ 
+PHILPZO DESIGN
+Use Burgundy #55263A, Antique Gold #D6A84B, Warm Ivory #F3EBDD, Charcoal #34302D and White #FFFFFF. Typography: Plus Jakarta Sans, Cormorant Garamond, JetBrains Mono. Build a premium commerce product, not a corporate brochure and not a clone of another marketplace. Responsive, accessible, product-first, mobile-first, coherent states.
+ 
+CURRENT MODULE
+PROMPT 16 — Advanced AI and intelligence
+OBJECTIVE
+Implement advanced features behind flags and separate bounded modules
+DEPENDENCIES
+Only the phases explicitly approved and verified in the current repository; inspect before assuming.
+ 
+MANDATORY INSPECTION BEFORE CHANGES
+1. Inspect the repository tree, current branch, git status, recent commits, package manifests, existing architecture, env examples, database schema/migrations, tests and documentation.
+2. Identify what is already implemented and verify it. Do not assume previous work is correct.
+3. Produce a short impact plan and list conflicts/risks before editing. Preserve unrelated working code.
+4. If this is a new/empty repository, establish only the minimum foundation required by this module.
+5. Never overwrite configuration blindly. Back up or make targeted edits. Never delete user data or migrations.
+ 
+IMPLEMENTATION SCOPE
+Implement advanced features behind flags and separate bounded modules: recommendation baseline, semantic search adapter, demand forecasting, fraud risk scoring, support chatbot/ticket classification, campaign optimisation, multilingual/voice search, seller subscription, B2B and membership foundations. Use authorised data, privacy minimisation, explainability, evaluation sets, human override and rollback. Do not make AI the sole decision-maker for refunds, seller bans, fraud blocks or credit.
+ 
+DATABASE
+As required; create reviewed, reversible migrations.
+Use UTC timestamps, UUID/CUID strategy consistently, INR amounts as integer paise (never floating-point), explicit status enums/state machines, FK constraints, unique constraints, indexes and transaction boundaries. Never store authoritative balances as mutable summary columns. Use append-only financial/audit records.
+ 
+API AND VALIDATION
+Expose versioned REST endpoints under /api/v1. Define DTOs and Zod/class-validator validation consistent with the existing stack. Publish/update OpenAPI. Use pagination, filtering, stable error envelopes, correlation IDs, idempotency keys for money/order mutations, and appropriate status codes. Never trust client-supplied price, commission, tax, stock, role or delivery promise.
+ 
+SECURITY
+Apply least privilege, tenant/vendor/store scoping, server-side authorization, input validation, output minimisation, rate limits and safe logging. Hash passwords with Argon2id; short-lived access JWTs and rotating/revocable refresh tokens. Admin MFA is mandatory before privileged production access. Protect secrets; commit only .env.example with placeholders. Verify webhook signatures and replay/idempotency protection where relevant.
+ 
+UI/UX
+Implement functional interactions, not decorative mockups. Include loading, empty, error, success, disabled and permission-denied states. Keyboard navigation, semantic labels, contrast, responsive layouts and accessible focus. Never use broken image URLs or fabricated operational metrics. Clearly label seed/demo data.
+ 
+TESTING AND VERIFICATION
+Add unit, integration and end-to-end tests appropriate to the scope. Include positive, negative, permission, concurrency and failure-path tests. Run formatter, lint, typecheck, tests, migrations against a disposable test database, and production build. Report exact commands and actual outcomes. Do not claim a test passed unless it was run.
+ 
+DOCUMENTATION
+Update README/setup instructions, architecture decision records where needed, API/OpenAPI docs, env variable reference, migration notes, test instructions and module status. Update a requirement-to-file traceability note.
+ 
+ACCEPTANCE CRITERIA
+Offline evaluation and baseline comparisons; bias/privacy review; confidence thresholds; human review; opt-out/feature flag; no training on unauthorised customer/vendor data.
+ 
+STOP AND REPORT
+Do not start another module or unrelated phase. Provide: (1) files created/changed, (2) migrations, (3) endpoints/UI delivered, (4) tests and exact results, (5) build/lint/typecheck results, (6) security and known limitations, (7) external credentials/services still missing, (8) screenshots or reproducible evidence where useful, (9) unresolved [ASSUMPTION], [DECISION REQUIRED], [EXTERNAL DEPENDENCY], [LEGAL REVIEW], (10) Git branch and commit hash/status. Distinguish IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED and EXTERNALLY APPROVED.
+ 
+End by stopping and waiting for the exact user instruction:
+APPROVED – START NEXT MODULE
+16. Quality gates and definition of done
+| Gate   | Mandatory evidence   |
+| Source control   | Branch/status captured; targeted diff; no unrelated changes; commit after approval or agreed checkpoint; no secrets committed.   |
+| Build   | Production build for changed apps and backend succeeds.   |
+| Static checks   | Formatter, lint, typecheck, dependency audit run; actual output recorded.   |
+| Database   | Migration applies on clean DB and upgrades existing DB; rollback/forward strategy; constraints/indexes tested.   |
+| API   | OpenAPI updated; auth, validation, pagination, error and idempotency tests.   |
+| Authorization   | Role matrix, tenant isolation, IDOR and privilege escalation tests.   |
+| Workflow   | Realistic end-to-end workflow including failure/partial states.   |
+| Finance   | Integer paise, balanced immutable ledger, idempotency, refunds, reconciliation; no mutable authoritative balance.   |
+| Security   | Secrets scan, dependency/SAST review, secure logs, webhook verification, upload validation.   |
+| UX   | Responsive and accessible; loading/empty/error/success/permission states; functional interactions.   |
+| Docs   | Setup, env, architecture, API, migration, runbook, decisions and completion report.   |
+| Status truth   | IMPLEMENTED != TESTED != INTEGRATED != DEPLOYED != EXTERNALLY APPROVED.   |
+16.1 Completion report template
+MODULE:
+STATUS: IMPLEMENTED / TESTED / INTEGRATED / DEPLOYED / EXTERNALLY APPROVED (mark separately)
+BRANCH / COMMIT:
+INSPECTION SUMMARY:
+FILES CREATED:
+FILES MODIFIED:
+DATABASE MIGRATIONS:
+API ENDPOINTS:
+UI / MOBILE SCREENS:
+SECURITY CONTROLS:
+TEST COMMANDS + EXACT RESULTS:
+BUILD / LINT / TYPECHECK:
+MANUAL VERIFICATION EVIDENCE:
+KNOWN LIMITATIONS:
+EXTERNAL DEPENDENCIES:
+[ASSUMPTION] / [DECISION REQUIRED] / [LEGAL REVIEW]:
+ROLLBACK / MIGRATION NOTES:
+NEXT MODULE (DO NOT START):
+WAITING FOR: APPROVED – START NEXT MODULE
+17. External dependency register
+| Dependency   | Local development path   | Production requirement / gate   |
+| AWS   | Docker Compose/local containers   | AWS account, billing approval, IAM, network, secrets, region decision.   |
+| Razorpay   | Local simulated adapter; test mode only with credentials   | Merchant onboarding, KYC, API keys, webhook secret, settlement and marketplace compliance review.   |
+| Cashfree/PayU   | Not required for launch baseline   | Separate provider account/approval and adapter certification.   |
+| Courier aggregator   | Simulated adapter and contract tests   | Commercial contract, credentials, serviceable pin codes, rate cards, NDR/COD terms.   |
+| Maps   | OpenStreetMap/OSRM local dev   | Google Maps billing/API keys or reviewed production alternative; terms and usage cost.   |
+| SMS/OTP   | Mail catcher/dev OTP clearly disabled in production   | SMS provider account, sender/template registration and applicable Indian telecom compliance.   |
+| Email   | Local mail catcher   | Transactional email provider, verified sending domain, SPF/DKIM/DMARC.   |
+| Push   | Local/no-op adapter   | FCM/APNs configuration and app credentials.   |
+| Object storage/CDN   | MinIO/local compatible   | S3 bucket, IAM, CDN, domain, lifecycle and access policy.   |
+| Search   | Meilisearch local   | OpenSearch or managed service sized to load.   |
+| Domain/SSL   | localhost   | Domain purchase/DNS and certificate management; none assumed.   |
+| KYC/vendor docs   | Synthetic fixture metadata   | Approved KYC process, vendor agreements, secure document operations.   |
+| Legal/CA   | No legal claims in local demo   | E-commerce, consumer, GST/TCS/TDS, privacy, payment, restricted goods and grievance review.   |
+18. Decision register
+| ID   | Decision / recommended default   | Status   |
+| D-01   | India first, INR, GST-aware design; English first; Hindi/Tamil later.   | Assumption from source; confirm.   |
+| D-02   | Modular monolith first; no premature microservices.   | Source decision; preserve.   |
+| D-03   | Flutter customer + delivery mobile apps.   | Source decision; preserve.   |
+| D-04   | AWS Mumbai ap-south-1.   | Source recommendation; owner approval before cost.   |
+| D-05   | Razorpay primary gateway adapter.   | External; no account/approval assumed.   |
+| D-06   | One courier aggregator adapter, provider TBD.   | External; provider/contract required.   |
+| D-07   | OSM/OSRM local; production maps provider TBD.   | External/decision.   |
+| D-08   | Single-city pilot and few stores; city and zones TBD.   | Assumption; owner decision.   |
+| D-09   | COD eligible categories/value caps/risk policy TBD.   | Decision required.   |
+| D-10   | Regulated goods disabled by default.   | Legal review.   |
+| D-11   | ORM Prisma or Drizzle; choose after repository inspection.   | Decision required.   |
+| D-12   | Workspace tooling and package manager selected after inspection.   | Assumption/decision.   |
+| D-13   | Return window, payout hold and settlement cadence TBD.   | Decision + legal/finance review.   |
+| D-14   | Commission schedules and fee allocation TBD.   | Decision + CA review.   |
+| D-15   | GST/TCS/TDS applicability/rates effective-dated and CA-approved.   | Legal review.   |
+| D-16   | KYC requirements, document retention and vendor approval policy TBD.   | Legal/operations review.   |
+| D-17   | First product categories and demo catalog scope TBD.   | Owner decision.   |
+| D-18   | Production domain, email, SMS, push and observability providers TBD.   | External dependency.   |
+19. Deployment and operations runbooks
+19.1 Local development
+Install supported Node.js LTS, package manager chosen by repository, Flutter stable, Dart, Docker Desktop and Git.
+Clone repository; copy .env.example to local ignored .env; set only local development values.
+Start Docker Compose dependencies and wait for healthy status.
+Run database migrations and seed only explicitly labelled demo data.
+Start NestJS API and web apps; run Flutter apps on configured emulator/device.
+Run unit/integration tests and health checks; verify logs contain no secrets.
+19.2 CI/CD and environments
+Environments: local, CI ephemeral, staging, production. Never share credentials or databases across environments.
+CI: install reproducibly, lint, typecheck, unit tests, integration tests, migration check, build, secret/dependency scan, E2E smoke where feasible.
+CD to staging on approved branch; production deployment requires manual approval and release evidence.
+Database migrations use expand/contract where zero-downtime matters; backup before destructive changes; never auto-drop production columns.
+Use Terraform plan review and approval before apply. No cloud resource creation without owner approval.
+19.3 Observability, backup and DR
+Structured logs with request/correlation ID; redact PII/secrets; trace API and BullMQ jobs with OpenTelemetry.
+Metrics: request rate/errors/latency, queue lag, DB pool, payment webhook age, reconciliation mismatches, inventory reservation expiry, vendor SLA, delivery promise accuracy.
+Sentry captures exceptions with sensitive-data scrubbing; Prometheus/Grafana alerts on actionable thresholds.
+Encrypted automated backups and PITR; documented RPO/RTO approved by owner; periodic restore drills and evidence.
+Runbooks: payment mismatch, webhook backlog, inventory oversell incident, failed settlement, courier outage, data breach, rollback and restore.
+20. Requirement traceability matrix
+| Original requirement   | Where addressed   |
+| Executive hybrid commerce vision   | Sections 1, 3, 5; Prompts 0, 6, 8, 10.   |
+| Success metrics and honest scope   | Sections 1, 2.2, 16; Prompts 0, 12, 14, 15.   |
+| Launch tiers 1–3   | Sections 2.1, 14; Prompts 1–16.   |
+| Business model and money flow   | Section 4, database ledger, API, Phase 7/8/12; Prompts 7, 8, 12.   |
+| All stakeholder roles   | Section 3; auth/RBAC; Prompts 2, 4, 5, 11, 12.   |
+| Assumptions/decisions   | Sections 6, 18; Prompt 0 and every completion report.   |
+| Modular monolith and outbox   | Section 5; Prompt 0, all phase prompts.   |
+| Original technology stack   | Sections 5–7; Prompts 0–16.   |
+| System architecture diagram   | Section 5.   |
+| Bounded contexts   | Sections 5, 8, 9, 14.   |
+| PHILPZO identity and product ownership   | Cover, Sections 1–2; all prompt headers.   |
+| Directory structure   | Section 7; Prompt 1.   |
+| Database entities/relationships   | Section 8; Prompts 2–12.   |
+| API modules/contracts   | Section 9; Prompts 2–16.   |
+| Standard delivery   | Sections 9–10, 14; Prompt 9.   |
+| Quick commerce and PostGIS   | Sections 5, 8, 10, 14; Prompt 10.   |
+| Mobile apps   | Sections 5, 12, 14; Prompts 11, 13.   |
+| Product photography/catalog rights   | Section 11; Prompt 3.   |
+| UI/UX and accessibility   | Section 12; Prompts 1–13.   |
+| Security and privacy   | Section 13, 16; all prompts.   |
+| Deployment and external dependencies   | Sections 17, 19; Prompt 15.   |
+| Testing/quality gates   | Section 16; Prompt 14 and every prompt.   |
+| Original source traceability   | This matrix and docs/traceability/source-to-build.md; Prompt 0.   |
+21. Production-readiness checklist
+☐ All Tier 1 workflows implemented and tested end-to-end, including mixed vendor/mixed fulfilment checkout.
+☐ All critical/high security findings closed or formally risk-accepted; no open critical/high vulnerabilities at launch.
+☐ Admin MFA, least privilege, vendor isolation and audit logging verified.
+☐ Payment gateway merchant approval, production keys, webhook signature, reconciliation and refund flows verified.
+☐ Immutable balanced ledger, settlement rules, GST/TCS/TDS treatment approved by CA/legal experts.
+☐ Vendor KYC process, vendor agreements, product rights and operational ownership verified.
+☐ Courier contract, pin-code coverage, rates, COD/NDR and claims verified.
+☐ Quick commerce zone geometry, store hours, capacity and delivery promise validated operationally.
+☐ Privacy notices, consent, retention, grievance, consumer and applicable legal requirements reviewed.
+☐ Production infrastructure approved, Terraform plan reviewed, secrets managed, TLS/domain active.
+☐ Monitoring, alerting, backup, restore, incident response, rollback and DR drills completed.
+☐ Load tests run at agreed traffic profile; checkout, catalog p95 and operational SLAs measured.
+☐ Support/finance/operations staffing and manual exception processes are ready.
+☐ All demo/test data removed or unmistakably labelled; no fake statistics or fake integrations.
+☐ Owner signs go-live approval; external approvals are evidenced separately.
+22. Final instructions for Sujan / project owner
+Start with Prompt 0 in Antigravity. Do not ask it to build the entire platform in one shot. Review the discovery report, decide the open architecture items, then approve Phase 1. After each phase, inspect the completion report and test evidence. If Antigravity reports a blocker, resolve it within the current module rather than bypassing it.
+Use this exact approval message only after reviewing the module: APPROVED – START NEXT MODULE
+Do not confuse a local demo with a commercial launch. A functioning UI is not a completed integration; a successful build is not proof of correct money movement; a sandbox payment is not merchant approval; a deployment is not legal approval.
+End of master development package.

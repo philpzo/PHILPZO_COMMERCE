@@ -1,0 +1,118 @@
+name: PHILPZO Commerce CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  typescript-and-api:
+    name: TypeScript, Lint, Build, Migrations & Tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4-alpine
+        env:
+          POSTGRES_USER: philpzo_ci
+          POSTGRES_PASSWORD: philpzo_ci_password
+          POSTGRES_DB: philpzo_commerce_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U philpzo_ci -d philpzo_commerce_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://philpzo_ci:philpzo_ci_password@localhost:5432/philpzo_commerce_test
+      TEST_DATABASE_URL: postgresql://philpzo_ci:philpzo_ci_password@localhost:5432/philpzo_commerce_test
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: ci_test_only_access_secret_at_least_32_characters_long
+      JWT_REFRESH_SECRET: ci_test_only_refresh_secret_at_least_32_characters_long
+      MFA_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      OTP_PROVIDER: local_dev
+      PAYMENT_GATEWAY_PROVIDER: simulated_local
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:4000/api/v1
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify no committed .env files
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$'; then
+            echo "Forbidden .env file tracked in git!"
+            exit 1
+          fi
+
+      - name: Format check
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build packages, database, API and Next.js apps
+        run: pnpm build
+
+      - name: Run database migrations on disposable CI PostgreSQL
+        run: pnpm db:migrate
+
+      - name: Run unit tests
+        run: pnpm test
+
+      - name: Run API integration & security tests
+        run: pnpm test:int
+
+  flutter:
+    name: Flutter Mobile Shells (Analyze & Test)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Analyze and test customer-mobile
+        working-directory: apps/customer-mobile
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      - name: Analyze and test delivery-mobile
+        working-directory: apps/delivery-mobile
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test

@@ -1,0 +1,95 @@
+name: philpzo-commerce
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: philpzo-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-philpzo_dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-philpzo_local_dev_password_change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-philpzo_commerce}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - philpzo_pg_data:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_USER:-philpzo_dev} -d ${POSTGRES_DB:-philpzo_commerce}',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: philpzo-redis
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '${REDIS_PORT:-6379}:6379'
+    volumes:
+      - philpzo_redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  s3:
+    image: chrislusf/seaweedfs:latest
+    container_name: philpzo-s3
+    restart: unless-stopped
+    command: ['server', '-dir=/data', '-filer', '-s3', '-s3.port=9000', '-master.port=9333']
+    ports:
+      - '9000:9000'
+      - '9001:8888'
+    volumes:
+      - philpzo_minio_data:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:9333/cluster/status || exit 1']
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: philpzo-mailpit
+    restart: unless-stopped
+    ports:
+      - '${SMTP_PORT:-1025}:1025'
+      - '8025:8025'
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:8025/livez']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.13
+    container_name: philpzo-meilisearch
+    profiles: ['search']
+    restart: unless-stopped
+    environment:
+      MEILI_MASTER_KEY: ${MEILISEARCH_MASTER_KEY:-philpzo_meili_dev_key_change_me}
+      MEILI_ENV: development
+    ports:
+      - '7700:7700'
+    volumes:
+      - philpzo_meili_data:/meili_data
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:7700/health']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  philpzo_pg_data:
+  philpzo_redis_data:
+  philpzo_minio_data:
+  philpzo_meili_data:

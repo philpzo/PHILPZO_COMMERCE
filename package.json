@@ -1,0 +1,40 @@
+{
+  "name": "philpzo-commerce",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PHILPZO Commerce — Enterprise hybrid multi-vendor e-commerce and quick-commerce monorepo (development stage)",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @philpzo/api dev",
+    "dev:web": "pnpm --filter @philpzo/customer-web dev",
+    "dev:vendor": "pnpm --filter @philpzo/vendor-portal dev",
+    "dev:admin": "pnpm --filter @philpzo/admin-console dev",
+    "dev:ops": "pnpm --filter @philpzo/operations-portal dev",
+    "infra:up": "docker compose -f infra/docker/docker-compose.yml up -d --wait",
+    "infra:down": "docker compose -f infra/docker/docker-compose.yml down",
+    "infra:ps": "docker compose -f infra/docker/docker-compose.yml ps",
+    "db:migrate": "pnpm --filter @philpzo/database migrate",
+    "db:seed": "pnpm --filter @philpzo/database seed",
+    "lint": "pnpm --workspace-concurrency=1 -r --if-present lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm --workspace-concurrency=1 -r --if-present typecheck",
+    "test": "pnpm --workspace-concurrency=1 -r --if-present test",
+    "test:int": "pnpm --filter @philpzo/api test:int",
+    "build": "pnpm --workspace-concurrency=1 --filter \"./packages/*\" --filter @philpzo/database --filter @philpzo/api build && pnpm --workspace-concurrency=1 --filter @philpzo/customer-web --filter @philpzo/vendor-portal --filter @philpzo/admin-console --filter @philpzo/operations-portal build",
+    "flutter:analyze": "node scripts/run-flutter.mjs analyze",
+    "flutter:test": "node scripts/run-flutter.mjs test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "eslint": "^9.26.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.32.1",
+    "vitest": "^3.1.3"
+  }
+}

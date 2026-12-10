@@ -1,0 +1,43 @@
+{
+  "name": "@philpzo/database",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./schema": {
+      "types": "./dist/drizzle/schema.d.ts",
+      "default": "./dist/drizzle/schema.js"
+    },
+    "./seeds/demo-seed": {
+      "types": "./dist/seeds/demo-seed.d.ts",
+      "default": "./dist/seeds/demo-seed.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src drizzle",
+    "migrate": "node --env-file-if-exists=../.env dist/src/migrate.js",
+    "seed": "node --env-file-if-exists=../.env dist/seeds/demo-seed.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.800.0",
+    "drizzle-orm": "^0.41.0",
+    "pg": "^8.15.6"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.26.0",
+    "@philpzo/config": "workspace:*",
+    "@types/pg": "^8.11.13",
+    "drizzle-kit": "^0.30.6",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.32.1",
+    "vitest": "^3.1.3"
+  }
+}
