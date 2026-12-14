@@ -1,11 +1,28 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { PHILPZO_BRAND, PHILPZO_COLORS } from '@philpzo/design-tokens';
 import { DELIVERY_HUBS, formatInr } from '../lib/catalog-types';
 import { useStorefront } from './StorefrontProvider';
+import { QuickViewModal } from './QuickViewModal';
+import { CompareTray } from './CompareTray';
+
+type DrawerTab = 'BASKET' | 'SAVED' | 'ORDERS';
+
+const DELIVERY_SLOTS = [
+  'Express Now (12 mins)',
+  'Today 4–6 PM',
+  'Today 7–9 PM',
+] as const;
+
+const ORDER_TRACK_STEPS = [
+  'Confirmed',
+  'Packed at Hub',
+  'Out for Delivery',
+  'Delivered',
+] as const;
 
 export function StorefrontChrome({
   children,
@@ -29,8 +46,17 @@ export function StorefrontChrome({
     updateQty,
     removeItem,
     clearCart,
+    wishlistIds,
+    toggleWishlist,
+    recentProducts,
+    compareProducts,
+    simulatedOrders,
+    recordSimulatedOrder,
+    deliverySlot,
+    setDeliverySlot,
   } = useStorefront();
 
+  const [drawerTab, setDrawerTab] = useState<DrawerTab>('BASKET');
   const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [couponInput, setCouponInput] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState<'BLINK50' | 'PHILPZO100' | null>(null);
@@ -39,6 +65,7 @@ export function StorefrontChrome({
   const [deliveryAddress, setDeliveryAddress] = useState(
     '100 Feet Road, Indiranagar · Flat 4B',
   );
+  const [trackingStep, setTrackingStep] = useState(0);
   const [simulatedReceipt, setSimulatedReceipt] = useState<{
     orderRef: string;
     totalPaise: number;
@@ -46,7 +73,57 @@ export function StorefrontChrome({
     marketCount: number;
     paymentMode: string;
     hubLabel: string;
+    deliverySlot: string;
+    address: string;
   } | null>(null);
+
+  useEffect(() => {
+    if (!simulatedReceipt) return;
+    setTrackingStep(0);
+    const interval = window.setInterval(() => {
+      setTrackingStep((prev) => (prev < ORDER_TRACK_STEPS.length - 1 ? prev + 1 : prev));
+    }, 2200);
+    return () => window.clearInterval(interval);
+  }, [simulatedReceipt]);
+
+  const savedLookup = useMemo(() => {
+    const map = new Map<
+      string,
+      { name: string; slug: string; brand: string; pricePaise?: number; mediaId?: string | null }
+    >();
+    for (const item of cart) {
+      map.set(item.productId, {
+        name: item.productName,
+        slug: item.productSlug,
+        brand: item.brandName,
+        pricePaise: item.pricePaise,
+        mediaId: item.mediaId,
+      });
+    }
+    for (const p of compareProducts) {
+      if (!map.has(p.id)) {
+        map.set(p.id, {
+          name: p.name,
+          slug: p.slug,
+          brand: p.brand.name,
+          pricePaise: p.lowestOffer?.pricePaise,
+          mediaId: p.primaryMedia?.id ?? null,
+        });
+      }
+    }
+    for (const p of recentProducts) {
+      if (!map.has(p.id)) {
+        map.set(p.id, {
+          name: p.name,
+          slug: p.slug,
+          brand: p.brand.name,
+          pricePaise: p.lowestOffer?.pricePaise,
+          mediaId: p.primaryMedia?.id ?? null,
+        });
+      }
+    }
+    return map;
+  }, [cart, compareProducts, recentProducts]);
 
   const quickItems = cart.filter((i) => i.fulfillmentMode === 'QUICK');
   const marketItems = cart.filter((i) => i.fulfillmentMode === 'MARKETPLACE');
@@ -97,8 +174,9 @@ export function StorefrontChrome({
     }
   };
 
-  const handleApplyCoupon = () => {
-    const code = couponInput.trim().toUpperCase();
+  const handleApplyCoupon = (rawCode?: string) => {
+    const code = (rawCode ?? couponInput).trim().toUpperCase();
+    setCouponInput(code);
     setCouponError(null);
     if (code === 'BLINK50') {
       if (quickSubtotalPaise < 29900) {
@@ -122,18 +200,46 @@ export function StorefrontChrome({
   const handleSimulatedCheckout = () => {
     if (cart.length === 0) return;
     const orderRef = `PHZ-${Date.now().toString().slice(-6)}`;
-    setSimulatedReceipt({
+    const hubLabel = `${selectedHub.city} ${selectedHub.pincode} · ${selectedHub.hubName}`;
+    const quickCount = quickItems.reduce((s, i) => s + i.quantity, 0);
+    const marketCount = marketItems.reduce((s, i) => s + i.quantity, 0);
+
+    const receipt = {
       orderRef,
       totalPaise: grandTotalPaise,
-      quickCount: quickItems.reduce((s, i) => s + i.quantity, 0),
-      marketCount: marketItems.reduce((s, i) => s + i.quantity, 0),
+      quickCount,
+      marketCount,
       paymentMode,
-      hubLabel: `${selectedHub.city} ${selectedHub.pincode} · ${selectedHub.hubName}`,
+      hubLabel,
+      deliverySlot,
+      address: deliveryAddress.trim() || '100 Feet Road, Indiranagar · Flat 4B',
+    };
+
+    recordSimulatedOrder({
+      ...receipt,
+      createdAt: new Date().toISOString(),
     });
+    setSimulatedReceipt(receipt);
     clearCart();
     setAppliedCoupon(null);
     setCouponInput('');
   };
+
+  const openDrawerTo = (tab: DrawerTab) => {
+    if (tab !== 'BASKET') {
+      setSimulatedReceipt(null);
+    }
+    setDrawerTab(tab);
+    setCartOpen(true);
+  };
+
+  const tickerItems = [
+    `Live Express Hub (${selectedHub.hubName}): ${selectedHub.etaMins} mins ETA`,
+    'Free Express Delivery over ₹199 · Free Marketplace over ₹499',
+    'Code BLINK50: ₹50 OFF Quick orders ₹299+',
+    'Code PHILPZO100: ₹100 OFF carts ₹1,000+',
+    'Multi-Seller Open-Box Delivery & 5% UPI Cashback',
+  ];
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -199,6 +305,9 @@ export function StorefrontChrome({
               <span
                 aria-hidden="true"
                 style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.3rem',
                   background: '#0c7a48',
                   color: '#fff',
                   padding: '0.18rem 0.42rem',
@@ -208,6 +317,7 @@ export function StorefrontChrome({
                   whiteSpace: 'nowrap',
                 }}
               >
+                <span className="quick-pulse-dot" />
                 {selectedHub.etaMins} MINS
               </span>
               <select
@@ -275,15 +385,84 @@ export function StorefrontChrome({
               </button>
             </form>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => openDrawerTo('SAVED')}
+                aria-label={`Open saved wishlist (${wishlistIds.length})`}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  color: '#ffffff',
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  padding: '0.42rem 0.65rem',
+                  borderRadius: '0.5rem',
+                  border: '1px solid rgba(255,255,255,0.16)',
+                  background: 'rgba(255,255,255,0.08)',
+                  cursor: 'pointer',
+                }}
+              >
+                <span aria-hidden="true" style={{ color: '#fda4af' }}>♥</span>
+                <span>Saved</span>
+                <span
+                  className="tabular-nums"
+                  style={{
+                    background: 'rgba(214, 168, 75, 0.22)',
+                    color: PHILPZO_COLORS.antiqueGold,
+                    padding: '0.05rem 0.36rem',
+                    borderRadius: '999px',
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                  }}
+                >
+                  {wishlistIds.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openDrawerTo('ORDERS')}
+                aria-label={`Open simulated orders (${simulatedOrders.length})`}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  color: '#ffffff',
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  padding: '0.42rem 0.65rem',
+                  borderRadius: '0.5rem',
+                  border: '1px solid rgba(255,255,255,0.16)',
+                  background: 'rgba(255,255,255,0.08)',
+                  cursor: 'pointer',
+                }}
+              >
+                <span>Orders</span>
+                <span
+                  className="tabular-nums"
+                  style={{
+                    background: 'rgba(255,255,255,0.16)',
+                    color: '#ffffff',
+                    padding: '0.05rem 0.36rem',
+                    borderRadius: '999px',
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                  }}
+                >
+                  {simulatedOrders.length}
+                </span>
+              </button>
+
               <Link
                 href="/account"
                 style={{
                   color: '#ffffff',
                   textDecoration: 'none',
-                  fontSize: '0.84rem',
+                  fontSize: '0.82rem',
                   fontWeight: 600,
-                  padding: '0.45rem 0.7rem',
+                  padding: '0.42rem 0.65rem',
                   borderRadius: '0.5rem',
                   background: 'rgba(255,255,255,0.08)',
                 }}
@@ -295,9 +474,9 @@ export function StorefrontChrome({
                 style={{
                   color: PHILPZO_COLORS.antiqueGold,
                   textDecoration: 'none',
-                  fontSize: '0.84rem',
+                  fontSize: '0.82rem',
                   fontWeight: 600,
-                  padding: '0.45rem 0.65rem',
+                  padding: '0.42rem 0.55rem',
                 }}
               >
                 Sign In
@@ -308,6 +487,7 @@ export function StorefrontChrome({
               type="button"
               onClick={() => {
                 setSimulatedReceipt(null);
+                setDrawerTab('BASKET');
                 setCartOpen(true);
               }}
               style={{
@@ -386,7 +566,44 @@ export function StorefrontChrome({
         </div>
       </header>
 
-      <main style={{ flex: 1, padding: '1.5rem 0 3rem' }}>
+      <div className="deal-ticker-bar" aria-label="Live deals and delivery hub telemetry">
+        <div
+          className="deal-ticker-track"
+          style={{ gap: 0, padding: '0.44rem 0' }}
+        >
+          {[0, 1].map((loopIdx) => (
+            <div
+              key={loopIdx}
+              aria-hidden={loopIdx === 1}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '2.25rem',
+                paddingRight: '2.25rem',
+              }}
+            >
+              {tickerItems.map((text, idx) => (
+                <span
+                  key={`${loopIdx}-${idx}`}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.45rem',
+                    whiteSpace: 'nowrap',
+                    fontSize: '0.76rem',
+                    fontWeight: 600,
+                  }}
+                >
+                  {idx === 0 ? <span className="quick-pulse-dot" aria-hidden="true" /> : <span style={{ color: PHILPZO_COLORS.antiqueGold }}>✦</span>}
+                  <span>{text}</span>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <main style={{ flex: 1, padding: '1.5rem 0 4.5rem' }}>
         <div className="store-container">{children}</div>
       </main>
 
@@ -468,7 +685,7 @@ export function StorefrontChrome({
           className="drawer-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-label="Shopping Cart"
+          aria-label="Storefront Drawer"
           onClick={(e) => {
             if (e.target === e.currentTarget) setCartOpen(false);
           }}
@@ -476,88 +693,699 @@ export function StorefrontChrome({
           <aside className="drawer-panel">
             <div
               style={{
-                padding: '1rem 1.25rem',
+                padding: '1rem 1.25rem 0.75rem',
                 background: PHILPZO_COLORS.burgundy,
                 color: '#ffffff',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
                 borderBottom: `2px solid ${PHILPZO_COLORS.antiqueGold}`,
+                display: 'grid',
+                gap: '0.75rem',
               }}
             >
-              <div>
-                <div style={{ fontWeight: 700, fontSize: '1.05rem' }}>
-                  Your Basket ({cartCount} {cartCount === 1 ? 'item' : 'items'})
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '1.05rem' }}>
+                    {drawerTab === 'BASKET'
+                      ? `Your Basket (${cartCount} ${cartCount === 1 ? 'item' : 'items'})`
+                      : drawerTab === 'SAVED'
+                        ? `Saved Wishlist (${wishlistIds.length})`
+                        : `Simulated Orders (${simulatedOrders.length})`}
+                  </div>
+                  <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>
+                    {selectedHub.city} {selectedHub.pincode} · {selectedHub.hubName}
+                  </div>
                 </div>
-                <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>
-                  Delivering to {selectedHub.city} {selectedHub.pincode} · {selectedHub.hubName}
-                </div>
-              </div>
-              <button
-                type="button"
-                aria-label="Close cart"
-                onClick={() => setCartOpen(false)}
-                style={{
-                  background: 'rgba(255,255,255,0.16)',
-                  border: 'none',
-                  color: '#ffffff',
-                  borderRadius: '0.45rem',
-                  padding: '0.35rem 0.65rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                }}
-              >
-                Close
-              </button>
-            </div>
-
-            <div style={{ flex: 1, overflowY: 'auto', padding: '1rem 1.25rem', display: 'grid', gap: '1rem', alignContent: 'start' }}>
-              {simulatedReceipt ? (
-                <div
+                <button
+                  type="button"
+                  aria-label="Close drawer"
+                  onClick={() => setCartOpen(false)}
                   style={{
-                    background: '#ffffff',
-                    border: '1px solid #8bd4ac',
-                    borderRadius: '0.85rem',
-                    padding: '1.25rem',
-                    display: 'grid',
-                    gap: '0.65rem',
+                    background: 'rgba(255,255,255,0.16)',
+                    border: 'none',
+                    color: '#ffffff',
+                    borderRadius: '0.45rem',
+                    padding: '0.35rem 0.65rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
                   }}
                 >
-                  <div style={{ color: '#0c7a48', fontWeight: 800, fontSize: '1.05rem' }}>
-                    Simulated Order Confirmed · {simulatedReceipt.orderRef}
-                  </div>
-                  <p style={{ margin: 0, fontSize: '0.86rem', color: '#4c4641' }}>
-                    Payment via {simulatedReceipt.paymentMode} (local simulation) for{' '}
-                    <strong className="tabular-nums">{formatInr(simulatedReceipt.totalPaise)}</strong>
-                    .
-                  </p>
-                  <div style={{ fontSize: '0.82rem', color: '#5e5751', display: 'grid', gap: '0.25rem' }}>
-                    {simulatedReceipt.quickCount > 0 ? (
-                      <div>
-                        Express Shipment: {simulatedReceipt.quickCount} item(s) · ETA{' '}
-                        {selectedHub.etaMins} mins ({simulatedReceipt.hubLabel})
-                      </div>
-                    ) : null}
-                    {simulatedReceipt.marketCount > 0 ? (
-                      <div>
-                        Marketplace Shipment: {simulatedReceipt.marketCount} item(s) · Standard
-                        Courier (2–3 days)
-                      </div>
-                    ) : null}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSimulatedReceipt(null);
-                      setCartOpen(false);
+                  Close
+                </button>
+              </div>
+
+              <div
+                role="tablist"
+                aria-label="Drawer sections"
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, 1fr)',
+                  gap: '0.4rem',
+                }}
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={drawerTab === 'BASKET'}
+                  onClick={() => setDrawerTab('BASKET')}
+                  style={{
+                    padding: '0.42rem 0.5rem',
+                    borderRadius: '0.45rem',
+                    border: 'none',
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    background:
+                      drawerTab === 'BASKET' ? PHILPZO_COLORS.antiqueGold : 'rgba(255,255,255,0.12)',
+                    color: drawerTab === 'BASKET' ? '#221f1d' : '#ffffff',
+                  }}
+                >
+                  Basket ({cartCount})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={drawerTab === 'SAVED'}
+                  onClick={() => setDrawerTab('SAVED')}
+                  style={{
+                    padding: '0.42rem 0.5rem',
+                    borderRadius: '0.45rem',
+                    border: 'none',
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    background:
+                      drawerTab === 'SAVED' ? PHILPZO_COLORS.antiqueGold : 'rgba(255,255,255,0.12)',
+                    color: drawerTab === 'SAVED' ? '#221f1d' : '#ffffff',
+                  }}
+                >
+                  Saved ({wishlistIds.length})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={drawerTab === 'ORDERS'}
+                  onClick={() => setDrawerTab('ORDERS')}
+                  style={{
+                    padding: '0.42rem 0.5rem',
+                    borderRadius: '0.45rem',
+                    border: 'none',
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    background:
+                      drawerTab === 'ORDERS' ? PHILPZO_COLORS.antiqueGold : 'rgba(255,255,255,0.12)',
+                    color: drawerTab === 'ORDERS' ? '#221f1d' : '#ffffff',
+                  }}
+                >
+                  Orders ({simulatedOrders.length})
+                </button>
+              </div>
+            </div>
+
+            <div
+              style={{
+                flex: 1,
+                overflowY: 'auto',
+                padding: '1rem 1.25rem',
+                display: 'grid',
+                gap: '1rem',
+                alignContent: 'start',
+              }}
+            >
+              {drawerTab === 'BASKET' ? (
+                simulatedReceipt ? (
+                  <div
+                    style={{
+                      background: '#ffffff',
+                      border: '1px solid #8bd4ac',
+                      borderRadius: '0.85rem',
+                      padding: '1.15rem',
+                      display: 'grid',
+                      gap: '0.8rem',
                     }}
-                    className="add-btn add-btn--market"
-                    style={{ justifySelf: 'start', marginTop: '0.35rem' }}
                   >
-                    Continue Shopping
-                  </button>
-                </div>
-              ) : cart.length === 0 ? (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                      <div style={{ color: '#0c7a48', fontWeight: 800, fontSize: '1.02rem' }}>
+                        Order Confirmed · {simulatedReceipt.orderRef}
+                      </div>
+                      <span
+                        style={{
+                          fontSize: '0.7rem',
+                          fontWeight: 700,
+                          padding: '0.18rem 0.48rem',
+                          borderRadius: '999px',
+                          background: '#e6f6ee',
+                          color: '#0c7a48',
+                        }}
+                      >
+                        {ORDER_TRACK_STEPS[trackingStep]}
+                      </span>
+                    </div>
+
+                    <p style={{ margin: 0, fontSize: '0.84rem', color: '#4c4641' }}>
+                      Paid via <strong>{simulatedReceipt.paymentMode}</strong> (local simulation) for{' '}
+                      <strong className="tabular-nums">{formatInr(simulatedReceipt.totalPaise)}</strong> · Slot:{' '}
+                      <strong>{simulatedReceipt.deliverySlot}</strong>.
+                    </p>
+
+                    <div
+                      style={{
+                        background: '#fbfaf7',
+                        border: '1px solid var(--border-warm)',
+                        borderRadius: '0.7rem',
+                        padding: '0.8rem',
+                        display: 'grid',
+                        gap: '0.6rem',
+                      }}
+                    >
+                      <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
+                        Live Order Tracking Simulation
+                      </div>
+                      <div
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(4, 1fr)',
+                          gap: '0.35rem',
+                        }}
+                      >
+                        {ORDER_TRACK_STEPS.map((step, idx) => {
+                          const completed = idx <= trackingStep;
+                          const active = idx === trackingStep;
+                          return (
+                            <button
+                              key={step}
+                              type="button"
+                              onClick={() => setTrackingStep(idx)}
+                              style={{
+                                background: 'none',
+                                border: 'none',
+                                padding: 0,
+                                textAlign: 'left',
+                                cursor: 'pointer',
+                                display: 'grid',
+                                gap: '0.3rem',
+                              }}
+                            >
+                              <div
+                                style={{
+                                  height: '6px',
+                                  borderRadius: '999px',
+                                  background: completed ? '#0c7a48' : '#e4dccd',
+                                  transition: 'background-color 0.25s ease',
+                                }}
+                              />
+                              <span
+                                style={{
+                                  fontSize: '0.68rem',
+                                  fontWeight: active ? 800 : 600,
+                                  color: completed ? '#0c7a48' : 'var(--ink-muted)',
+                                  lineHeight: 1.2,
+                                }}
+                              >
+                                {step}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
+                        {trackingStep === 0 && 'Order verified & assigned to fulfillment hub.'}
+                        {trackingStep === 1 && `Items chilled & packed at ${simulatedReceipt.hubLabel}.`}
+                        {trackingStep === 2 && `Rider dispatched for ${simulatedReceipt.address}.`}
+                        {trackingStep === 3 && `Delivered! Thank you for shopping with PHILPZO.`}
+                      </div>
+                    </div>
+
+                    <div style={{ fontSize: '0.8rem', color: '#5e5751', display: 'grid', gap: '0.25rem' }}>
+                      {simulatedReceipt.quickCount > 0 ? (
+                        <div>
+                          Express Shipment: {simulatedReceipt.quickCount} item(s) · ETA{' '}
+                          {selectedHub.etaMins} mins ({simulatedReceipt.hubLabel})
+                        </div>
+                      ) : null}
+                      {simulatedReceipt.marketCount > 0 ? (
+                        <div>
+                          Marketplace Shipment: {simulatedReceipt.marketCount} item(s) · Standard
+                          Courier (2–3 days)
+                        </div>
+                      ) : null}
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.2rem' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSimulatedReceipt(null);
+                          setDrawerTab('ORDERS');
+                        }}
+                        className="add-btn"
+                      >
+                        View Orders ({simulatedOrders.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSimulatedReceipt(null);
+                          setCartOpen(false);
+                        }}
+                        className="add-btn add-btn--market"
+                      >
+                        Continue Shopping
+                      </button>
+                    </div>
+                  </div>
+                ) : cart.length === 0 ? (
+                  <div
+                    style={{
+                      background: '#ffffff',
+                      border: '1px solid var(--border-warm)',
+                      borderRadius: '0.85rem',
+                      padding: '2rem 1.25rem',
+                      textAlign: 'center',
+                      display: 'grid',
+                      gap: '0.6rem',
+                    }}
+                  >
+                    <strong style={{ fontSize: '1.05rem' }}>Your basket is empty</strong>
+                    <span style={{ fontSize: '0.86rem', color: 'var(--ink-muted)' }}>
+                      Add chilled groceries for {selectedHub.etaMins}-min express delivery or
+                      electronics &amp; fashion from verified marketplace sellers.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCartOpen(false);
+                        router.push('/catalog');
+                      }}
+                      className="add-btn"
+                      style={{ justifySelf: 'center', marginTop: '0.4rem' }}
+                    >
+                      Browse Products
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <section
+                      style={{
+                        background: '#ffffff',
+                        border: '1px solid var(--border-warm)',
+                        borderRadius: '0.85rem',
+                        padding: '0.85rem',
+                        display: 'grid',
+                        gap: '0.5rem',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <strong style={{ fontSize: '0.84rem' }}>Delivery Slot</strong>
+                        <span style={{ fontSize: '0.72rem', color: '#0c7a48', fontWeight: 700 }}>
+                          {selectedHub.city} Hub
+                        </span>
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.4rem' }}>
+                        {DELIVERY_SLOTS.map((slot) => {
+                          const active = deliverySlot === slot;
+                          const label =
+                            slot === 'Express Now (12 mins)'
+                              ? `Express Now (${selectedHub.etaMins} mins)`
+                              : slot;
+                          return (
+                            <button
+                              key={slot}
+                              type="button"
+                              onClick={() => setDeliverySlot(slot)}
+                              aria-pressed={active}
+                              style={{
+                                padding: '0.45rem 0.35rem',
+                                borderRadius: '0.5rem',
+                                border: active
+                                  ? '1.5px solid #0c7a48'
+                                  : '1px solid var(--border-strong)',
+                                background: active ? '#e6f6ee' : '#fbfaf7',
+                                color: active ? '#0c7a48' : 'var(--ink-primary)',
+                                fontSize: '0.71rem',
+                                fontWeight: active ? 700 : 600,
+                                cursor: 'pointer',
+                                textAlign: 'center',
+                                lineHeight: 1.25,
+                              }}
+                            >
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </section>
+
+                    {quickItems.length > 0 ? (
+                      <section
+                        style={{
+                          background: '#ffffff',
+                          border: '1px solid #c3e6d3',
+                          borderRadius: '0.85rem',
+                          padding: '0.9rem',
+                          display: 'grid',
+                          gap: '0.7rem',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <strong style={{ fontSize: '0.88rem', color: '#0c7a48' }}>
+                            Express Shipment · Delivery in {selectedHub.etaMins} mins
+                          </strong>
+                          <span style={{ fontSize: '0.76rem', color: '#0c7a48', fontWeight: 600 }}>
+                            {quickFeePaise === 0
+                              ? 'FREE Delivery'
+                              : `Add ${formatInr(quickFreeThreshold - quickSubtotalPaise)} for FREE`}
+                          </span>
+                        </div>
+                        {quickItems.map((item) => (
+                          <CartRow
+                            key={item.key}
+                            item={item}
+                            onQty={(q) => updateQty(item.key, q)}
+                            onRemove={() => removeItem(item.key)}
+                          />
+                        ))}
+                      </section>
+                    ) : null}
+
+                    {marketItems.length > 0 ? (
+                      <section
+                        style={{
+                          background: '#ffffff',
+                          border: '1px solid var(--border-warm)',
+                          borderRadius: '0.85rem',
+                          padding: '0.9rem',
+                          display: 'grid',
+                          gap: '0.7rem',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <strong style={{ fontSize: '0.88rem', color: PHILPZO_COLORS.burgundy }}>
+                            Marketplace Shipment · Standard 2–3 Days
+                          </strong>
+                          <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)', fontWeight: 600 }}>
+                            {marketFeePaise === 0 ? 'FREE Shipping' : '₹49 shipping'}
+                          </span>
+                        </div>
+                        {marketItems.map((item) => (
+                          <CartRow
+                            key={item.key}
+                            item={item}
+                            onQty={(q) => updateQty(item.key, q)}
+                            onRemove={() => removeItem(item.key)}
+                          />
+                        ))}
+                      </section>
+                    ) : null}
+
+                    <section
+                      style={{
+                        background: '#ffffff',
+                        border: '1px solid var(--border-warm)',
+                        borderRadius: '0.85rem',
+                        padding: '0.9rem',
+                        display: 'grid',
+                        gap: '0.65rem',
+                      }}
+                    >
+                      <strong style={{ fontSize: '0.86rem' }}>Promo &amp; Delivery Details</strong>
+                      <div style={{ display: 'flex', gap: '0.45rem' }}>
+                        <input
+                          type="text"
+                          value={couponInput}
+                          onChange={(e) => setCouponInput(e.target.value)}
+                          placeholder="Promo code (BLINK50 or PHILPZO100)"
+                          style={{
+                            flex: 1,
+                            padding: '0.45rem 0.65rem',
+                            border: '1px solid var(--border-strong)',
+                            borderRadius: '0.45rem',
+                            fontSize: '0.82rem',
+                          }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleApplyCoupon()}
+                          className="add-btn add-btn--market"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                      <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          onClick={() => handleApplyCoupon('BLINK50')}
+                          style={{
+                            fontSize: '0.7rem',
+                            fontWeight: 700,
+                            padding: '0.2rem 0.5rem',
+                            borderRadius: '999px',
+                            border: '1px dashed #0c7a48',
+                            background: '#e6f6ee',
+                            color: '#0c7a48',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Tap: BLINK50 (Quick ₹299+)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleApplyCoupon('PHILPZO100')}
+                          style={{
+                            fontSize: '0.7rem',
+                            fontWeight: 700,
+                            padding: '0.2rem 0.5rem',
+                            borderRadius: '999px',
+                            border: `1px dashed ${PHILPZO_COLORS.burgundy}`,
+                            background: '#f8eff3',
+                            color: PHILPZO_COLORS.burgundy,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Tap: PHILPZO100 (₹1,000+)
+                        </button>
+                      </div>
+                      {couponError ? (
+                        <span style={{ fontSize: '0.76rem', color: '#b42318' }}>{couponError}</span>
+                      ) : appliedCoupon ? (
+                        <span style={{ fontSize: '0.76rem', color: '#0c7a48', fontWeight: 600 }}>
+                          Applied {appliedCoupon} (-{formatInr(discountPaise)})
+                        </span>
+                      ) : null}
+
+                      <label style={{ display: 'grid', gap: '0.25rem', fontSize: '0.78rem' }}>
+                        <span>Delivery Address</span>
+                        <input
+                          type="text"
+                          value={deliveryAddress}
+                          onChange={(e) => setDeliveryAddress(e.target.value)}
+                          style={{
+                            padding: '0.45rem 0.65rem',
+                            border: '1px solid var(--border-strong)',
+                            borderRadius: '0.45rem',
+                            fontSize: '0.82rem',
+                          }}
+                        />
+                      </label>
+
+                      <div style={{ display: 'flex', gap: '0.5rem', fontSize: '0.8rem' }}>
+                        <button
+                          type="button"
+                          onClick={() => setPaymentMode('UPI')}
+                          style={{
+                            flex: 1,
+                            padding: '0.45rem',
+                            borderRadius: '0.45rem',
+                            border:
+                              paymentMode === 'UPI'
+                                ? `2px solid ${PHILPZO_COLORS.burgundy}`
+                                : '1px solid var(--border-strong)',
+                            background: paymentMode === 'UPI' ? '#f9f1f4' : '#ffffff',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          UPI (Simulated)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPaymentMode('CARD')}
+                          style={{
+                            flex: 1,
+                            padding: '0.45rem',
+                            borderRadius: '0.45rem',
+                            border:
+                              paymentMode === 'CARD'
+                                ? `2px solid ${PHILPZO_COLORS.burgundy}`
+                                : '1px solid var(--border-strong)',
+                            background: paymentMode === 'CARD' ? '#f9f1f4' : '#ffffff',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Card (Simulated)
+                        </button>
+                      </div>
+                    </section>
+                  </>
+                )
+              ) : drawerTab === 'SAVED' ? (
+                wishlistIds.length === 0 ? (
+                  <div
+                    style={{
+                      background: '#ffffff',
+                      border: '1px solid var(--border-warm)',
+                      borderRadius: '0.85rem',
+                      padding: '2rem 1.25rem',
+                      textAlign: 'center',
+                      display: 'grid',
+                      gap: '0.6rem',
+                    }}
+                  >
+                    <strong style={{ fontSize: '1.05rem' }}>No saved products yet</strong>
+                    <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
+                      Tap the heart icon on any product card to save favourites for later.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCartOpen(false);
+                        router.push('/catalog');
+                      }}
+                      className="add-btn add-btn--market"
+                      style={{ justifySelf: 'center', marginTop: '0.3rem' }}
+                    >
+                      Browse Catalog
+                    </button>
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gap: '0.75rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <strong style={{ fontSize: '0.88rem' }}>
+                        Saved Items ({wishlistIds.length})
+                      </strong>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          [...wishlistIds].forEach((id) => toggleWishlist(id));
+                        }}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: '#b42318',
+                          fontSize: '0.76rem',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          padding: 0,
+                        }}
+                      >
+                        Clear All
+                      </button>
+                    </div>
+
+                    {wishlistIds.map((productId) => {
+                      const info = savedLookup.get(productId);
+                      return (
+                        <div
+                          key={productId}
+                          style={{
+                            background: '#ffffff',
+                            border: '1px solid var(--border-warm)',
+                            borderRadius: '0.75rem',
+                            padding: '0.75rem',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '0.65rem',
+                          }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
+                            <div
+                              style={{
+                                width: '42px',
+                                height: '42px',
+                                borderRadius: '0.45rem',
+                                background: '#fbfaf7',
+                                border: '1px solid var(--border-warm)',
+                                display: 'grid',
+                                placeItems: 'center',
+                                flexShrink: 0,
+                                overflow: 'hidden',
+                              }}
+                            >
+                              {info?.mediaId ? (
+                                <img
+                                  src={`/api/media/${info.mediaId}`}
+                                  alt={info.name}
+                                  style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                                />
+                              ) : (
+                                <span style={{ color: PHILPZO_COLORS.burgundy, fontSize: '0.9rem' }}>♥</span>
+                              )}
+                            </div>
+                            <div style={{ minWidth: 0 }}>
+                              <div
+                                style={{
+                                  fontSize: '0.84rem',
+                                  fontWeight: 700,
+                                  whiteSpace: 'nowrap',
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                }}
+                              >
+                                {info ? info.name : `Saved Product · ${productId}`}
+                              </div>
+                              <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)' }}>
+                                {info
+                                  ? `${info.brand}${info.pricePaise ? ` · ${formatInr(info.pricePaise)}` : ''}`
+                                  : `ID: ${productId}`}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexShrink: 0 }}>
+                            {info ? (
+                              <Link
+                                href={`/catalog/${info.slug}`}
+                                onClick={() => setCartOpen(false)}
+                                className="add-btn add-btn--market"
+                                style={{ textDecoration: 'none', padding: '0.28rem 0.6rem', fontSize: '0.74rem' }}
+                              >
+                                View
+                              </Link>
+                            ) : null}
+                            <button
+                              type="button"
+                              onClick={() => toggleWishlist(productId)}
+                              aria-label={`Remove ${info?.name ?? productId} from saved`}
+                              style={{
+                                background: '#fbfaf7',
+                                border: '1px solid var(--border-strong)',
+                                borderRadius: '0.45rem',
+                                padding: '0.28rem 0.55rem',
+                                fontSize: '0.72rem',
+                                fontWeight: 600,
+                                color: 'var(--ink-muted)',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    <Link
+                      href="/catalog"
+                      onClick={() => setCartOpen(false)}
+                      className="add-btn"
+                      style={{ textDecoration: 'none', justifySelf: 'center', marginTop: '0.25rem' }}
+                    >
+                      Explore More Products
+                    </Link>
+                  </div>
+                )
+              ) : simulatedOrders.length === 0 ? (
                 <div
                   style={{
                     background: '#ffffff',
@@ -569,185 +1397,99 @@ export function StorefrontChrome({
                     gap: '0.6rem',
                   }}
                 >
-                  <strong style={{ fontSize: '1.05rem' }}>Your basket is empty</strong>
-                  <span style={{ fontSize: '0.86rem', color: 'var(--ink-muted)' }}>
-                    Add chilled groceries for {selectedHub.etaMins}-min express delivery or
-                    electronics &amp; fashion from verified marketplace sellers.
+                  <strong style={{ fontSize: '1.05rem' }}>No simulated orders yet</strong>
+                  <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
+                    Place an order from your Basket to track live dark-store &amp; marketplace dispatch here.
                   </span>
                   <button
                     type="button"
-                    onClick={() => {
-                      setCartOpen(false);
-                      router.push('/catalog');
-                    }}
+                    onClick={() => setDrawerTab('BASKET')}
                     className="add-btn"
-                    style={{ justifySelf: 'center', marginTop: '0.4rem' }}
+                    style={{ justifySelf: 'center', marginTop: '0.3rem' }}
                   >
-                    Browse Products
+                    Go to Basket
                   </button>
                 </div>
               ) : (
-                <>
-                  {quickItems.length > 0 ? (
-                    <section
-                      style={{
-                        background: '#ffffff',
-                        border: '1px solid #c3e6d3',
-                        borderRadius: '0.85rem',
-                        padding: '0.9rem',
-                        display: 'grid',
-                        gap: '0.7rem',
-                      }}
-                    >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <strong style={{ fontSize: '0.88rem', color: '#0c7a48' }}>
-                          Express Shipment · Delivery in {selectedHub.etaMins} mins
-                        </strong>
-                        <span style={{ fontSize: '0.76rem', color: '#0c7a48', fontWeight: 600 }}>
-                          {quickFeePaise === 0 ? 'FREE Delivery' : `Add ${formatInr(quickFreeThreshold - quickSubtotalPaise)} for FREE`}
-                        </span>
-                      </div>
-                      {quickItems.map((item) => (
-                        <CartRow
-                          key={item.key}
-                          item={item}
-                          onQty={(q) => updateQty(item.key, q)}
-                          onRemove={() => removeItem(item.key)}
-                        />
-                      ))}
-                    </section>
-                  ) : null}
-
-                  {marketItems.length > 0 ? (
-                    <section
+                <div style={{ display: 'grid', gap: '0.8rem' }}>
+                  {simulatedOrders.map((order) => (
+                    <article
+                      key={order.orderRef}
                       style={{
                         background: '#ffffff',
                         border: '1px solid var(--border-warm)',
                         borderRadius: '0.85rem',
                         padding: '0.9rem',
                         display: 'grid',
-                        gap: '0.7rem',
+                        gap: '0.55rem',
                       }}
                     >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <strong style={{ fontSize: '0.88rem', color: PHILPZO_COLORS.burgundy }}>
-                          Marketplace Shipment · Standard 2–3 Days
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                        <strong style={{ fontSize: '0.9rem', color: PHILPZO_COLORS.burgundy }}>
+                          {order.orderRef}
                         </strong>
-                        <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)', fontWeight: 600 }}>
-                          {marketFeePaise === 0 ? 'FREE Shipping' : '₹49 shipping'}
+                        <strong className="tabular-nums" style={{ fontSize: '0.92rem', color: '#0c7a48' }}>
+                          {formatInr(order.totalPaise)}
+                        </strong>
+                      </div>
+
+                      <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)', display: 'grid', gap: '0.18rem' }}>
+                        <span>
+                          Slot: <strong>{order.deliverySlot}</strong> · Paid via {order.paymentMode}
+                        </span>
+                        <span>
+                          {order.hubLabel}
+                        </span>
+                        <span>
+                          Deliver to: {order.address}
+                        </span>
+                        <span>
+                          {order.quickCount > 0 ? `Express (${order.quickCount})` : ''}
+                          {order.quickCount > 0 && order.marketCount > 0 ? ' · ' : ''}
+                          {order.marketCount > 0 ? `Marketplace (${order.marketCount})` : ''}
                         </span>
                       </div>
-                      {marketItems.map((item) => (
-                        <CartRow
-                          key={item.key}
-                          item={item}
-                          onQty={(q) => updateQty(item.key, q)}
-                          onRemove={() => removeItem(item.key)}
-                        />
-                      ))}
-                    </section>
-                  ) : null}
 
-                  <section
-                    style={{
-                      background: '#ffffff',
-                      border: '1px solid var(--border-warm)',
-                      borderRadius: '0.85rem',
-                      padding: '0.9rem',
-                      display: 'grid',
-                      gap: '0.65rem',
-                    }}
-                  >
-                    <strong style={{ fontSize: '0.86rem' }}>Promo &amp; Delivery Details</strong>
-                    <div style={{ display: 'flex', gap: '0.45rem' }}>
-                      <input
-                        type="text"
-                        value={couponInput}
-                        onChange={(e) => setCouponInput(e.target.value)}
-                        placeholder="Promo code (BLINK50 or PHILPZO100)"
+                      <div
                         style={{
-                          flex: 1,
-                          padding: '0.45rem 0.65rem',
-                          border: '1px solid var(--border-strong)',
-                          borderRadius: '0.45rem',
-                          fontSize: '0.82rem',
-                        }}
-                      />
-                      <button
-                        type="button"
-                        onClick={handleApplyCoupon}
-                        className="add-btn add-btn--market"
-                      >
-                        Apply
-                      </button>
-                    </div>
-                    {couponError ? (
-                      <span style={{ fontSize: '0.76rem', color: '#b42318' }}>{couponError}</span>
-                    ) : appliedCoupon ? (
-                      <span style={{ fontSize: '0.76rem', color: '#0c7a48', fontWeight: 600 }}>
-                        Applied {appliedCoupon} (-{formatInr(discountPaise)})
-                      </span>
-                    ) : null}
-
-                    <label style={{ display: 'grid', gap: '0.25rem', fontSize: '0.78rem' }}>
-                      <span>Delivery Address</span>
-                      <input
-                        type="text"
-                        value={deliveryAddress}
-                        onChange={(e) => setDeliveryAddress(e.target.value)}
-                        style={{
-                          padding: '0.45rem 0.65rem',
-                          border: '1px solid var(--border-strong)',
-                          borderRadius: '0.45rem',
-                          fontSize: '0.82rem',
-                        }}
-                      />
-                    </label>
-
-                    <div style={{ display: 'flex', gap: '0.5rem', fontSize: '0.8rem' }}>
-                      <button
-                        type="button"
-                        onClick={() => setPaymentMode('UPI')}
-                        style={{
-                          flex: 1,
-                          padding: '0.45rem',
-                          borderRadius: '0.45rem',
-                          border:
-                            paymentMode === 'UPI'
-                              ? `2px solid ${PHILPZO_COLORS.burgundy}`
-                              : '1px solid var(--border-strong)',
-                          background: paymentMode === 'UPI' ? '#f9f1f4' : '#ffffff',
-                          fontWeight: 600,
-                          cursor: 'pointer',
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(4, 1fr)',
+                          gap: '0.3rem',
+                          paddingTop: '0.35rem',
+                          borderTop: '1px solid #f1ece2',
                         }}
                       >
-                        UPI (Simulated)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPaymentMode('CARD')}
-                        style={{
-                          flex: 1,
-                          padding: '0.45rem',
-                          borderRadius: '0.45rem',
-                          border:
-                            paymentMode === 'CARD'
-                              ? `2px solid ${PHILPZO_COLORS.burgundy}`
-                              : '1px solid var(--border-strong)',
-                          background: paymentMode === 'CARD' ? '#f9f1f4' : '#ffffff',
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        Card (Simulated)
-                      </button>
-                    </div>
-                  </section>
-                </>
+                        {ORDER_TRACK_STEPS.map((step, idx) => {
+                          const done = idx <= 1;
+                          return (
+                            <div key={step} style={{ display: 'grid', gap: '0.2rem' }}>
+                              <div
+                                style={{
+                                  height: '4px',
+                                  borderRadius: '999px',
+                                  background: done ? '#0c7a48' : '#e4dccd',
+                                }}
+                              />
+                              <span
+                                style={{
+                                  fontSize: '0.64rem',
+                                  fontWeight: done ? 700 : 500,
+                                  color: done ? '#0c7a48' : 'var(--ink-muted)',
+                                }}
+                              >
+                                {step}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </article>
+                  ))}
+                </div>
               )}
             </div>
 
-            {cart.length > 0 && !simulatedReceipt ? (
+            {drawerTab === 'BASKET' && cart.length > 0 && !simulatedReceipt ? (
               <div
                 style={{
                   background: '#ffffff',
@@ -762,7 +1504,7 @@ export function StorefrontChrome({
                   <span className="tabular-nums">{formatInr(cartSubtotalPaise)}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-                  <span>Delivery &amp; Handling</span>
+                  <span>Delivery &amp; Handling ({deliverySlot})</span>
                   <span className="tabular-nums">
                     {quickFeePaise + marketFeePaise === 0
                       ? 'FREE'
@@ -810,6 +1552,9 @@ export function StorefrontChrome({
           </aside>
         </div>
       ) : null}
+
+      <QuickViewModal />
+      <CompareTray />
     </div>
   );
 }

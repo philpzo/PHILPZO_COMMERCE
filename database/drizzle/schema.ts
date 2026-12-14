@@ -166,7 +166,11 @@ export const otpChallenges = pgTable(
     consumedAt: timestamp('consumed_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('idx_otp_challenges_dest_purpose').on(table.destination, table.purpose)],
+  (table) => [
+    index('idx_otp_challenges_dest_purpose').on(table.destination, table.purpose),
+    check('chk_otp_attempts_nonnegative', sql`${table.attempts} >= 0`),
+    check('chk_otp_max_attempts_positive', sql`${table.maxAttempts} > 0`),
+  ],
 );
 
 export const adminMfaEnrollments = pgTable('admin_mfa_enrollments', {
@@ -233,6 +237,15 @@ export const userRoleAssignments = pgTable(
   (table) => [
     index('idx_user_role_assignments_user_realm').on(table.userId, table.realm),
     index('idx_user_role_assignments_scope').on(table.scopeType, table.scopeId),
+    uniqueIndex('uq_active_role_assignment')
+      .on(
+        table.userId,
+        table.realm,
+        table.roleKey,
+        table.scopeType,
+        table.scopeId,
+      )
+      .where(sql`${table.revokedAt} IS NULL`),
   ],
 );
 
@@ -545,7 +558,10 @@ export const productVariants = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('idx_product_variants_product').on(table.productId, table.displayOrder)],
+  (table) => [
+    index('idx_product_variants_product').on(table.productId, table.displayOrder),
+    check('chk_product_variants_weight_positive', sql`${table.weightGrams} IS NULL OR ${table.weightGrams} > 0`),
+  ],
 );
 
 export const mediaAssets = pgTable(
@@ -582,6 +598,7 @@ export const mediaAssets = pgTable(
       table.uploadStatus,
       table.displayOrder,
     ),
+    check('chk_media_assets_size_nonnegative', sql`${table.sizeBytes} >= 0`),
   ],
 );
 

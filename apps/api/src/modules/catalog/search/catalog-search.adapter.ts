@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { createStructuredLogger } from '@philpzo/observability';
 import type { ApiEnv } from '../../../common/env';
 import { API_ENV } from '../../../infra/database.module';
@@ -27,8 +27,38 @@ const logger = createStructuredLogger('philpzo-catalog-search');
 const INDEX_NAME = 'philpzo_catalog_public';
 
 @Injectable()
-export class CatalogSearchAdapter {
+export class CatalogSearchAdapter implements OnModuleInit {
   constructor(@Inject(API_ENV) private readonly env: ApiEnv) {}
+
+  async onModuleInit(): Promise<void> {
+    if (this.env.SEARCH_PROVIDER === 'meilisearch' && this.env.MEILISEARCH_URL) {
+      await this.configureIndexSettings();
+    }
+  }
+
+  private async configureIndexSettings(): Promise<void> {
+    try {
+      const res = await fetch(`${this.env.MEILISEARCH_URL}/indexes/${INDEX_NAME}/settings`, {
+        method: 'PATCH',
+        headers: this.getHeaders(),
+        body: JSON.stringify({
+          filterableAttributes: ['categorySlug', 'brandSlug', 'isDemo'],
+          sortableAttributes: ['createdAt', 'pricePaise'],
+          searchableAttributes: ['name', 'description', 'searchKeywords', 'categoryName', 'brandName'],
+        }),
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!res.ok) {
+        logger.warn('Failed to configure Meilisearch index settings', {
+          status: res.status,
+        });
+      }
+    } catch (err) {
+      logger.warn('Meilisearch settings configuration skipped; will retry on next operation', {
+        reason: err instanceof Error ? err.message : 'unknown',
+      });
+    }
+  }
 
   private getHeaders(): Record<string, string> {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };

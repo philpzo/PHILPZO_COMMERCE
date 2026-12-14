@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button, StatePanel, StatusBadge } from '@philpzo/ui-web';
 import { PHILPZO_COLORS } from '@philpzo/design-tokens';
 import { formatPaiseToInr } from '@philpzo/contracts';
@@ -44,6 +45,7 @@ export function VendorOffersClient({
   canWrite: boolean;
   initialOffers: OfferItem[];
 }) {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<CatalogSearchProduct[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<CatalogSearchProduct | null>(null);
@@ -134,7 +136,7 @@ export function VendorOffersClient({
         return;
       }
       setSuccess('Draft offer created. Submit it for moderation when ready.');
-      window.location.reload();
+      router.refresh();
     } catch {
       setError('Unable to create vendor offer.');
     } finally {
@@ -156,7 +158,7 @@ export function VendorOffersClient({
         return;
       }
       setSuccess('Offer submitted for admin moderation.');
-      window.location.reload();
+      router.refresh();
     } catch {
       setError('Unable to submit offer.');
     } finally {
@@ -178,7 +180,8 @@ export function VendorOffersClient({
         setError(json?.error?.message ?? 'Unable to update offer visibility status.');
         return;
       }
-      window.location.reload();
+      // Use router.refresh() instead of full page reload
+      router.refresh();
     } catch {
       setError('Unable to update offer.');
     } finally {

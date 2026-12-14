@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button, StatePanel, StatusBadge } from '@philpzo/ui-web';
 import { PHILPZO_COLORS } from '@philpzo/design-tokens';
 
@@ -34,6 +35,7 @@ export function VendorStaffClient({
   currentUserId: string;
   initialMembers: MembershipItem[];
 }) {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
   const [roleKey, setRoleKey] = useState<string>('vendor_offer_manager');

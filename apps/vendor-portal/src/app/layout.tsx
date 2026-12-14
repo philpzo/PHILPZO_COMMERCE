@@ -21,7 +21,35 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       className={`${plusJakarta.variable} ${cormorant.variable} ${jetbrains.variable}`}
     >
-      <body style={{ margin: 0 }}>{children}</body>
+      <body style={{ margin: 0 }}>
+        {children}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              // Prevent CSRF for logout forms
+              (function() {
+                'use strict';
+                const originalFetch = window.fetch;
+                window.fetch = function(input, init) {
+                  if (init && init.method && init.method.toUpperCase() === 'POST') {
+                    const pathname = typeof input === 'string' ? input : input instanceof URL ? input.pathname : input?.url ? new URL(input.url).pathname : '';
+                    if (pathname === '/api/session/logout') {
+                      // Add CSRF protection header if not present
+                      if (!init.headers) init.headers = {};
+                      const headers = new Headers(init.headers);
+                      if (!headers.has('X-CSRF-Token')) {
+                        headers.set('X-CSRF-Token', 'browser-form-submit');
+                        init.headers = headers;
+                      }
+                    }
+                  }
+                  return originalFetch.call(this, input, init);
+                };
+              })();
+            `,
+          }}
+        />
+      </body>
     </html>
   );
 }

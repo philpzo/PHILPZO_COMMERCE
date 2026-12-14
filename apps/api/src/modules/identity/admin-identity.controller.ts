@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   HttpCode,
+  HttpException,
   HttpStatus,
   Inject,
   Param,
@@ -32,6 +33,21 @@ import { PolicyGuard } from './guards/policy.guard';
 import { RealmGuard } from './guards/realm.guard';
 import { IdentityService, type RequestContextMeta } from './identity.service';
 import type { RequestWithPrincipal } from './identity.types';
+
+function validateIntRange(value: string, paramName: string, min: number, max: number): number {
+  const trimmed = value.trim();
+  const parsed = trimmed.length > 0 ? Number(trimmed) : Number.NaN;
+  if (!Number.isInteger(parsed) || parsed < min || parsed > max) {
+    throw new HttpException(
+      {
+        code: 'INVALID_QUERY_PARAMETER',
+        message: `${paramName} must be an integer between ${min} and ${max}`,
+      },
+      HttpStatus.BAD_REQUEST,
+    );
+  }
+  return parsed;
+}
 
 function extractMeta(req: RequestWithPrincipal): RequestContextMeta {
   return {
@@ -82,12 +98,14 @@ export class AdminIdentityController {
     @Query('limit') limit?: string,
     @Query('offset') offset?: string,
   ) {
+    const parsedLimit = limit !== undefined ? validateIntRange(limit, 'limit', 1, 1000) : undefined;
+    const parsedOffset = offset !== undefined ? validateIntRange(offset, 'offset', 0, 100000) : undefined;
     return this.auditService.list({
       action,
       actorUserId,
       vendorId,
-      limit: limit ? Number(limit) : undefined,
-      offset: offset ? Number(offset) : undefined,
+      limit: parsedLimit,
+      offset: parsedOffset,
     });
   }
 

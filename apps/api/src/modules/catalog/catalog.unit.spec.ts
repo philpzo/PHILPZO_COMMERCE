@@ -1,10 +1,17 @@
 import type { CategoryAttributeDefinitionDto, PermissionKey } from '@philpzo/contracts';
-import { ConflictException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  type HttpException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import { loadApiEnv } from '../../common/env';
+import type { RequestWithPrincipal } from '../identity/identity.types';
 import { validateAttributesAgainstSchema } from './attribute-validator';
 import { generateSyntheticPngBuffer, validateImageMagicBytes } from './media/media-storage.adapter';
 import { CatalogSearchAdapter } from './search/catalog-search.adapter';
+import { CatalogAuthoringController } from './catalog-authoring.controller';
 import { CatalogService } from './catalog.service';
 import type { MediaStorageAdapter } from './media/media-storage.adapter';
 import type { AuditService } from '../audit/audit.service';
@@ -323,24 +330,6 @@ describe('Phase 3 Catalog Unit Tests', () => {
 
 // A6: Binary Upload Parsing
 describe('Binary Upload Parsing', () => {
-  const baseEnv = {
-    NODE_ENV: 'test',
-    DATABASE_URL: 'postgresql://u:p@localhost:5432/db',
-    REDIS_URL: 'redis://localhost:6379',
-    JWT_ACCESS_SECRET: 'test_access_secret_at_least_32_characters_long',
-    JWT_REFRESH_SECRET: 'test_refresh_secret_at_least_32_characters_long',
-    MFA_ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
-    OTP_PROVIDER: 'local_dev',
-    PAYMENT_GATEWAY_PROVIDER: 'simulated_local',
-    MEDIA_MAX_UPLOAD_BYTES: 5242880,
-    S3_BUCKET_MEDIA: 'test-bucket',
-    S3_ENDPOINT: 'http://localhost:9000',
-    S3_REGION: 'us-east-1',
-    S3_ACCESS_KEY: 'test',
-    S3_SECRET_KEY: 'test',
-    S3_FORCE_PATH_STYLE: 'true',
-  };
-
   const pendingAsset: typeof schema.mediaAssets.$inferSelect = {
     id: 'asset-pending-1',
     productId: 'product-1',
@@ -348,8 +337,8 @@ describe('Binary Upload Parsing', () => {
     vendorId: 'vendor-1',
     storageProvider: 's3_seaweedfs',
     bucket: 'test-bucket',
-    objectKey: 'catalog/pending/product-1/asset.jpg',
-    mimeType: 'image/jpeg',
+    objectKey: 'catalog/pending/product-1/asset.png',
+    mimeType: 'image/png',
     sizeBytes: 1000,
     checksumSha256: 'abc123',
     widthPx: 800,
@@ -365,86 +354,35 @@ describe('Binary Upload Parsing', () => {
     updatedAt: new Date(),
   };
 
-  function createMockDb(asset?: typeof schema.mediaAssets.$inferSelect) {
+  function makeUploadRequest(principal: ReturnType<typeof createMockAuthorizedPrincipal>, body: unknown): RequestWithPrincipal {
     return {
-      select: vi.fn().mockReturnValue({
-        from: vi.fn().mockReturnValue({
-          where: vi.fn().mockReturnValue({
-            for: vi.fn().mockReturnValue({
-              limit: vi.fn().mockResolvedValue(asset ? [asset] : []),
-            }),
-            limit: vi.fn().mockResolvedValue(asset ? [asset] : []),
-          }),
-        }),
-      }),
-      update: vi.fn().mockReturnValue({
-        set: vi.fn().mockReturnValue({
-          where: vi.fn().mockReturnValue({
-            returning: vi.fn().mockResolvedValue(asset ? [{ ...asset, uploadStatus: 'UPLOADED' }] : []),
-          }),
-        }),
-      }),
-      transaction: vi.fn((cb) => cb({
-        select: vi.fn().mockReturnValue({
-          from: vi.fn().mockReturnValue({
-            where: vi.fn().mockReturnValue({
-              for: vi.fn().mockReturnValue({
-                limit: vi.fn().mockResolvedValue(asset ? [asset] : []),
-              }),
-              limit: vi.fn().mockResolvedValue(asset ? [asset] : []),
-            }),
-          }),
-        }),
-        update: vi.fn().mockReturnValue({
-          set: vi.fn().mockReturnValue({
-            where: vi.fn().mockReturnValue({
-              returning: vi.fn().mockResolvedValue(asset ? [{ ...asset, uploadStatus: 'UPLOADED' }] : []),
-            }),
-          }),
-        }),
-        insert: vi.fn().mockReturnValue({
-          values: vi.fn().mockResolvedValue(undefined),
-        }),
-      })),
-    } as never;
+      principal,
+      body,
+      correlationId: 'corr-1',
+      ip: '127.0.0.1',
+      header: () => undefined,
+    } as unknown as RequestWithPrincipal;
   }
 
-  function createMockMediaStorage() {
-    return {
-      putObject: vi.fn().mockResolvedValue({ sha256: 'test-sha256' }),
-      inspectUploadedObject: vi.fn().mockResolvedValue({ sizeBytes: 1000, sha256: 'test-sha256', validMagic: true }),
-    } as never;
-  }
-
-  function createMockAudit() {
-    return {
-      record: vi.fn().mockResolvedValue(undefined),
-    } as never;
-  }
-
-  function createMockPrincipal() {
-    return {
-      userId: 'user-1',
-      sessionId: 'session-1',
-      realm: 'vendor' as const,
-      email: 'vendor@test.com',
-      phone: null,
-      fullName: 'Test Vendor',
-      status: 'ACTIVE' as const,
-      mfaVerified: false,
-      roles: [],
-      scopedPermissions: [],
-      globalPermissions: new Set(),
-      vendorIds: new Set(['vendor-1']),
-      locationIds: new Set(),
-    };
+  async function expectHttpErrorCode(
+    promise: Promise<unknown>,
+    expectedError: typeof BadRequestException | typeof UnprocessableEntityException,
+    expectedCode: string,
+  ): Promise<void> {
+    try {
+      await promise;
+      expect.unreachable(`Expected ${expectedCode} error`);
+    } catch (err) {
+      expect(err).toBeInstanceOf(expectedError);
+      expect((err as HttpException).getResponse()).toMatchObject({ code: expectedCode });
+    }
   }
 
   it('accepts binary Buffer payload in uploadMediaBinary', async () => {
     const mockDb = createMockDb(pendingAsset);
     const mockMediaStorage = createMockMediaStorage();
     const mockAudit = createMockAudit();
-    const principal = createMockPrincipal();
+    const principal = createMockAuthorizedPrincipal();
 
     const service = new CatalogService(
       mockDb as unknown as PhilpzoDatabase,
@@ -457,14 +395,15 @@ describe('Binary Upload Parsing', () => {
     const buffer = generateSyntheticPngBuffer(85, 38, 58);
     const result = await service.uploadMediaBinary(principal, 'asset-pending-1', buffer, {});
 
-    expect(result.uploadStatus).toBe('UPLOADED');
+    expect(result).toBeDefined();
+    expect(result!.uploadStatus).toBe('UPLOADED');
   });
 
-  it('accepts base64-encoded string payload in uploadMediaBinary', async () => {
+  it('accepts base64-encoded payload in CatalogAuthoringController.uploadMediaBinary', async () => {
     const mockDb = createMockDb(pendingAsset);
     const mockMediaStorage = createMockMediaStorage();
     const mockAudit = createMockAudit();
-    const principal = createMockPrincipal();
+    const principal = createMockAuthorizedPrincipal();
 
     const service = new CatalogService(
       mockDb as unknown as PhilpzoDatabase,
@@ -473,19 +412,24 @@ describe('Binary Upload Parsing', () => {
       new CatalogSearchAdapter(baseEnv),
       mockAudit,
     );
+    const controller = new CatalogAuthoringController(service);
 
     const buffer = generateSyntheticPngBuffer(85, 38, 58);
     const base64 = buffer.toString('base64');
-    const result = await service.uploadMediaBinary(principal, 'asset-pending-1', base64 as any, {});
+    const result = await controller.uploadMediaBinary(
+      'asset-pending-1',
+      makeUploadRequest(principal, { base64 }),
+    );
 
-    expect(result.uploadStatus).toBe('UPLOADED');
+    expect(result).toBeDefined();
+    expect(result!.uploadStatus).toBe('UPLOADED');
   });
 
-  it('rejects invalid payload types in uploadMediaBinary', async () => {
+  it('rejects invalid payload types in CatalogAuthoringController.uploadMediaBinary', async () => {
     const mockDb = createMockDb(pendingAsset);
     const mockMediaStorage = createMockMediaStorage();
     const mockAudit = createMockAudit();
-    const principal = createMockPrincipal();
+    const principal = createMockAuthorizedPrincipal();
 
     const service = new CatalogService(
       mockDb as unknown as PhilpzoDatabase,
@@ -494,21 +438,29 @@ describe('Binary Upload Parsing', () => {
       new CatalogSearchAdapter(baseEnv),
       mockAudit,
     );
+    const controller = new CatalogAuthoringController(service);
 
-    await expect(
-      service.uploadMediaBinary(principal, 'asset-pending-1', 'plain-string' as any, {}),
-    ).rejects.toThrow(/INVALID_UPLOAD_BODY/);
+    await expectHttpErrorCode(
+      controller.uploadMediaBinary('asset-pending-1', makeUploadRequest(principal, 'plain-string')),
+      BadRequestException,
+      'INVALID_UPLOAD_BODY',
+    );
 
-    await expect(
-      service.uploadMediaBinary(principal, 'asset-pending-1', { invalid: 'object' } as any, {}),
-    ).rejects.toThrow(/INVALID_UPLOAD_BODY/);
+    await expectHttpErrorCode(
+      controller.uploadMediaBinary(
+        'asset-pending-1',
+        makeUploadRequest(principal, { invalid: 'object' }),
+      ),
+      BadRequestException,
+      'INVALID_UPLOAD_BODY',
+    );
   });
 
   it('enforces size limits on binary uploads', async () => {
     const mockDb = createMockDb(pendingAsset);
     const mockMediaStorage = createMockMediaStorage();
     const mockAudit = createMockAudit();
-    const principal = createMockPrincipal();
+    const principal = createMockAuthorizedPrincipal();
 
     const service = new CatalogService(
       mockDb as unknown as PhilpzoDatabase,
@@ -520,8 +472,10 @@ describe('Binary Upload Parsing', () => {
 
     // Create buffer larger than MEDIA_MAX_UPLOAD_BYTES (5MB)
     const oversizedBuffer = Buffer.alloc(6 * 1024 * 1024);
-    await expect(
+    await expectHttpErrorCode(
       service.uploadMediaBinary(principal, 'asset-pending-1', oversizedBuffer, {}),
-    ).rejects.toThrow(/INVALID_IMAGE_BINARY/);
+      UnprocessableEntityException,
+      'INVALID_IMAGE_BINARY',
+    );
   });
 });

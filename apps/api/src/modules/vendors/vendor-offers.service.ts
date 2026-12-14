@@ -257,12 +257,21 @@ export class VendorOffersService {
       .select()
       .from(schema.vendorOffers)
       .where(eq(schema.vendorOffers.id, offerId))
+      .for('update')
       .limit(1);
 
     if (!existing) {
       throw new NotFoundException({ code: 'OFFER_NOT_FOUND', message: 'Vendor offer not found' });
     }
     assertVendorOwnership(actor, existing.vendorId);
+
+    // C3: Block modifications on PENDING_REVIEW offers
+    if (existing.moderationStatus === 'PENDING_REVIEW') {
+      throw new ConflictException({
+        code: 'OFFER_PENDING_REVIEW_IMMUTABLE',
+        message: 'Cannot modify an offer that is pending moderation review',
+      });
+    }
 
     const nextPricePaise = dto.pricePaise ?? existing.pricePaise;
     const nextCompareAt =
@@ -689,9 +698,19 @@ export class VendorOffersService {
           isDemo: schema.vendors.isDemo,
           demoDisclaimer: schema.vendors.demoDisclaimer,
         },
+        product: {
+          id: schema.products.id,
+          brandId: schema.products.brandId,
+        },
+        brand: {
+          id: schema.brands.id,
+          status: schema.brands.status,
+        },
       })
       .from(schema.vendorOffers)
       .innerJoin(schema.vendors, eq(schema.vendorOffers.vendorId, schema.vendors.id))
+      .innerJoin(schema.products, eq(schema.vendorOffers.productId, schema.products.id))
+      .innerJoin(schema.brands, eq(schema.products.brandId, schema.brands.id))
       .where(
         and(
           inArray(schema.vendorOffers.productVariantId, variantIds),
@@ -699,6 +718,7 @@ export class VendorOffersService {
           eq(schema.vendorOffers.status, 'ACTIVE'),
           eq(schema.vendors.status, 'APPROVED'),
           eq(schema.vendors.kycStatus, 'APPROVED'),
+          eq(schema.brands.status, 'ACTIVE'),
         ),
       );
 

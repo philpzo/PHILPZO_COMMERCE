@@ -8,6 +8,7 @@ import { CatalogModule } from './modules/catalog/catalog.module';
 import { HealthModule } from './modules/health/health.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { VendorsModule } from './modules/vendors/vendors.module';
+import { OutboxModule } from './modules/outbox/outbox.module';
 
 @Global()
 @Module({
@@ -19,6 +20,7 @@ import { VendorsModule } from './modules/vendors/vendors.module';
     IdentityModule,
     CatalogModule,
     VendorsModule,
+    OutboxModule,
   ],
   providers: [
     {

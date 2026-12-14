@@ -1,7 +1,13 @@
-import { ConflictException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  type HttpException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import type { PermissionKey } from '@philpzo/contracts';
 import { describe, expect, it, vi } from 'vitest';
 import { loadApiEnv } from '../../common/env';
+import type { RequestWithPrincipal } from '../identity/identity.types';
 import {
   generateSyntheticPdfBuffer,
   generateSyntheticPngBuffer,
@@ -13,6 +19,7 @@ import {
   canTransitionKycDocument,
   canTransitionOfferModeration,
 } from './vendor-state';
+import { VendorApplicationsController } from './vendor-applications.controller';
 import { VendorOnboardingService } from './vendor-onboarding.service';
 import type { MediaStorageAdapter } from '../catalog/media/media-storage.adapter';
 import type { AuditService } from '../audit/audit.service';
@@ -369,7 +376,7 @@ describe('Verified KYC Overwrite Protection', () => {
 
 // A6: Binary Upload Parsing for KYC
 describe('Binary Upload Parsing for KYC', () => {
-  const baseEnv = {
+  const baseEnv = loadApiEnv({
     NODE_ENV: 'test',
     DATABASE_URL: 'postgresql://u:p@localhost:5432/db',
     REDIS_URL: 'redis://localhost:6379',
@@ -378,14 +385,14 @@ describe('Binary Upload Parsing for KYC', () => {
     MFA_ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
     OTP_PROVIDER: 'local_dev',
     PAYMENT_GATEWAY_PROVIDER: 'simulated_local',
-    KYC_MAX_UPLOAD_BYTES: 10485760,
+    KYC_MAX_UPLOAD_BYTES: '10485760',
     S3_BUCKET_KYC_PRIVATE: 'test-kyc-bucket',
     S3_ENDPOINT: 'http://localhost:9000',
     S3_REGION: 'us-east-1',
     S3_ACCESS_KEY: 'test',
     S3_SECRET_KEY: 'test',
     S3_FORCE_PATH_STYLE: 'true',
-  };
+  });
 
   const pendingKycDoc: typeof schema.vendorKycDocuments.$inferSelect = {
     id: 'kyc-pending-1',
@@ -481,10 +488,34 @@ describe('Binary Upload Parsing for KYC', () => {
       mfaVerified: false,
       roles: [],
       scopedPermissions: [],
-      globalPermissions: new Set(),
+      globalPermissions: new Set<PermissionKey>(),
       vendorIds: new Set(['vendor-1']),
-      locationIds: new Set(),
+      locationIds: new Set<string>(),
     };
+  }
+
+  function makeUploadRequest(principal: ReturnType<typeof createMockPrincipal>, body: unknown): RequestWithPrincipal {
+    return {
+      principal,
+      body,
+      correlationId: 'corr-1',
+      ip: '127.0.0.1',
+      header: () => undefined,
+    } as unknown as RequestWithPrincipal;
+  }
+
+  async function expectHttpErrorCode(
+    promise: Promise<unknown>,
+    expectedError: typeof BadRequestException | typeof UnprocessableEntityException,
+    expectedCode: string,
+  ): Promise<void> {
+    try {
+      await promise;
+      expect.unreachable(`Expected ${expectedCode} error`);
+    } catch (err) {
+      expect(err).toBeInstanceOf(expectedError);
+      expect((err as HttpException).getResponse()).toMatchObject({ code: expectedCode });
+    }
   }
 
   it('accepts binary Buffer payload in uploadKycDocumentBinary', async () => {
@@ -503,10 +534,11 @@ describe('Binary Upload Parsing for KYC', () => {
     const buffer = generateSyntheticPdfBuffer('TEST-KYC');
     const result = await service.uploadKycDocumentBinary(principal, 'kyc-pending-1', buffer, {});
 
-    expect(result.uploadStatus).toBe('UPLOADED');
+    expect(result).toBeDefined();
+    expect(result!.uploadStatus).toBe('UPLOADED');
   });
 
-  it('accepts base64-encoded string payload in uploadKycDocumentBinary', async () => {
+  it('accepts base64-encoded payload in VendorApplicationsController.uploadKycBinary', async () => {
     const mockDb = createMockDb(pendingKycDoc);
     const mockMediaStorage = createMockMediaStorage();
     const mockAudit = createMockAudit();
@@ -518,15 +550,20 @@ describe('Binary Upload Parsing for KYC', () => {
       mockMediaStorage,
       mockAudit,
     );
+    const controller = new VendorApplicationsController(service);
 
     const buffer = generateSyntheticPdfBuffer('TEST-KYC');
     const base64 = buffer.toString('base64');
-    const result = await service.uploadKycDocumentBinary(principal, 'kyc-pending-1', base64 as any, {});
+    const result = await controller.uploadKycBinary(
+      'kyc-pending-1',
+      makeUploadRequest(principal, { base64 }),
+    );
 
-    expect(result.uploadStatus).toBe('UPLOADED');
+    expect(result).toBeDefined();
+    expect(result!.uploadStatus).toBe('UPLOADED');
   });
 
-  it('rejects invalid payload types in uploadKycDocumentBinary', async () => {
+  it('rejects invalid payload types in VendorApplicationsController.uploadKycBinary', async () => {
     const mockDb = createMockDb(pendingKycDoc);
     const mockMediaStorage = createMockMediaStorage();
     const mockAudit = createMockAudit();
@@ -538,14 +575,26 @@ describe('Binary Upload Parsing for KYC', () => {
       mockMediaStorage,
       mockAudit,
     );
+    const controller = new VendorApplicationsController(service);
 
-    await expect(
-      service.uploadKycDocumentBinary(principal, 'kyc-pending-1', 'plain-string' as any, {}),
-    ).rejects.toThrow(/INVALID_UPLOAD_BODY/);
+    await expectHttpErrorCode(
+      Promise.resolve().then(() =>
+        controller.uploadKycBinary('kyc-pending-1', makeUploadRequest(principal, 'plain-string')),
+      ),
+      BadRequestException,
+      'INVALID_UPLOAD_BODY',
+    );
 
-    await expect(
-      service.uploadKycDocumentBinary(principal, 'kyc-pending-1', { invalid: 'object' } as any, {}),
-    ).rejects.toThrow(/INVALID_UPLOAD_BODY/);
+    await expectHttpErrorCode(
+      Promise.resolve().then(() =>
+        controller.uploadKycBinary(
+          'kyc-pending-1',
+          makeUploadRequest(principal, { invalid: 'object' }),
+        ),
+      ),
+      BadRequestException,
+      'INVALID_UPLOAD_BODY',
+    );
   });
 
   it('enforces size limits on KYC binary uploads', async () => {
@@ -563,8 +612,220 @@ describe('Binary Upload Parsing for KYC', () => {
 
     // Create buffer larger than KYC_MAX_UPLOAD_BYTES (10MB)
     const oversizedBuffer = Buffer.alloc(11 * 1024 * 1024);
-    await expect(
+    await expectHttpErrorCode(
       service.uploadKycDocumentBinary(principal, 'kyc-pending-1', oversizedBuffer, {}),
-    ).rejects.toThrow(/INVALID_KYC_DOCUMENT_BINARY/);
+      UnprocessableEntityException,
+      'INVALID_KYC_DOCUMENT_BINARY',
+    );
+  });
+});
+
+// C3: Vendor Offer Correctness
+describe('Vendor Offer Correctness', () => {
+  const pendingReviewOffer: typeof schema.vendorOffers.$inferSelect = {
+    id: 'offer-pending-1',
+    vendorId: 'vendor-1',
+    productId: 'product-1',
+    productVariantId: 'variant-1',
+    createdByUserId: 'user-1',
+    sellerSku: 'SKU-001',
+    currency: 'INR',
+    pricePaise: 199900,
+    compareAtPricePaise: 229900,
+    conditionNote: null,
+    dispatchHandlingDays: 2,
+    status: 'ACTIVE',
+    moderationStatus: 'PENDING_REVIEW',
+    rejectionReason: null,
+    isDemo: false,
+    submittedAt: new Date(),
+    lastModeratedBy: null,
+    lastModeratedAt: null,
+    approvedAt: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+
+  const approvedOffer: typeof schema.vendorOffers.$inferSelect = {
+    ...pendingReviewOffer,
+    id: 'offer-approved-1',
+    moderationStatus: 'APPROVED',
+    approvedAt: new Date(),
+  };
+
+  const draftOffer: typeof schema.vendorOffers.$inferSelect = {
+    ...pendingReviewOffer,
+    id: 'offer-draft-1',
+    moderationStatus: 'DRAFT',
+  };
+
+  const needsChangesOffer: typeof schema.vendorOffers.$inferSelect = {
+    ...pendingReviewOffer,
+    id: 'offer-needs-changes-1',
+    moderationStatus: 'NEEDS_CHANGES',
+  };
+
+  const rejectedOffer: typeof schema.vendorOffers.$inferSelect = {
+    ...pendingReviewOffer,
+    id: 'offer-rejected-1',
+    moderationStatus: 'REJECTED',
+  };
+
+  function createMockDb(offer?: typeof schema.vendorOffers.$inferSelect) {
+    const forSpy = vi.fn().mockReturnValue({
+      limit: vi.fn().mockResolvedValue(offer ? [offer] : []),
+    });
+    const makeSelect = () =>
+      vi.fn().mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            for: forSpy,
+            limit: vi.fn().mockResolvedValue(offer ? [offer] : []),
+          }),
+        }),
+      });
+    const makeUpdate = () =>
+      vi.fn(() => ({
+        set: vi.fn((vals: Record<string, unknown>) => ({
+          where: vi.fn().mockReturnValue({
+            returning: vi.fn().mockResolvedValue(offer ? [{ ...offer, ...vals }] : []),
+          }),
+        })),
+      }));
+
+    return {
+      forSpy,
+      select: makeSelect(),
+      update: makeUpdate(),
+      transaction: vi.fn((cb) => cb({
+        select: makeSelect(),
+        update: makeUpdate(),
+        insert: vi.fn().mockReturnValue({
+          values: vi.fn().mockResolvedValue(undefined),
+        }),
+      })),
+    };
+  }
+
+  function createMockAudit() {
+    return {
+      record: vi.fn().mockResolvedValue(undefined),
+    } as never;
+  }
+
+  function createMockPrincipal() {
+    return {
+      userId: 'user-1',
+      sessionId: 'session-1',
+      realm: 'vendor' as const,
+      email: 'vendor@test.com',
+      phone: null,
+      fullName: 'Test Vendor',
+      status: 'ACTIVE' as const,
+      mfaVerified: false,
+      roles: [],
+      scopedPermissions: [],
+      globalPermissions: new Set<PermissionKey>(),
+      vendorIds: new Set(['vendor-1']),
+      locationIds: new Set<string>(),
+    };
+  }
+
+  it('blocks updateOffer on PENDING_REVIEW offer with ConflictException', async () => {
+    const mockDb = createMockDb(pendingReviewOffer);
+    const mockAudit = createMockAudit();
+    const principal = createMockPrincipal();
+
+    const { VendorOffersService } = await import('./vendor-offers.service');
+    const service = new VendorOffersService(
+      mockDb as unknown as PhilpzoDatabase,
+      mockAudit,
+    );
+
+    await expect(
+      service.updateOffer(principal, 'offer-pending-1', { pricePaise: 189900 }, {}),
+    ).rejects.toThrow(ConflictException);
+  });
+
+  it('allows updateOffer on DRAFT offer', async () => {
+    const mockDb = createMockDb(draftOffer);
+    const mockAudit = createMockAudit();
+    const principal = createMockPrincipal();
+
+    const { VendorOffersService } = await import('./vendor-offers.service');
+    const service = new VendorOffersService(
+      mockDb as unknown as PhilpzoDatabase,
+      mockAudit,
+    );
+
+    const result = await service.updateOffer(principal, 'offer-draft-1', { pricePaise: 189900 }, {});
+    expect(result).toBeDefined();
+    expect(result!.pricePaise).toBe(189900);
+  });
+
+  it('allows updateOffer on NEEDS_CHANGES offer', async () => {
+    const mockDb = createMockDb(needsChangesOffer);
+    const mockAudit = createMockAudit();
+    const principal = createMockPrincipal();
+
+    const { VendorOffersService } = await import('./vendor-offers.service');
+    const service = new VendorOffersService(
+      mockDb as unknown as PhilpzoDatabase,
+      mockAudit,
+    );
+
+    const result = await service.updateOffer(principal, 'offer-needs-changes-1', { pricePaise: 189900 }, {});
+    expect(result).toBeDefined();
+    expect(result!.pricePaise).toBe(189900);
+  });
+
+  it('allows updateOffer on REJECTED offer', async () => {
+    const mockDb = createMockDb(rejectedOffer);
+    const mockAudit = createMockAudit();
+    const principal = createMockPrincipal();
+
+    const { VendorOffersService } = await import('./vendor-offers.service');
+    const service = new VendorOffersService(
+      mockDb as unknown as PhilpzoDatabase,
+      mockAudit,
+    );
+
+    const result = await service.updateOffer(principal, 'offer-rejected-1', { pricePaise: 189900 }, {});
+    expect(result).toBeDefined();
+    expect(result!.pricePaise).toBe(189900);
+  });
+
+  it('allows updateOffer on APPROVED offer (triggers re-review)', async () => {
+    const mockDb = createMockDb(approvedOffer);
+    const mockAudit = createMockAudit();
+    const principal = createMockPrincipal();
+
+    const { VendorOffersService } = await import('./vendor-offers.service');
+    const service = new VendorOffersService(
+      mockDb as unknown as PhilpzoDatabase,
+      mockAudit,
+    );
+
+    const result = await service.updateOffer(principal, 'offer-approved-1', { pricePaise: 189900 }, {});
+    expect(result).toBeDefined();
+    expect(result!.pricePaise).toBe(189900);
+    expect(result!.moderationStatus).toBe('PENDING_REVIEW');
+  });
+
+  it('uses SELECT FOR UPDATE on updateOffer', async () => {
+    const mockDb = createMockDb(approvedOffer);
+    const mockAudit = createMockAudit();
+    const principal = createMockPrincipal();
+
+    const { VendorOffersService } = await import('./vendor-offers.service');
+    const service = new VendorOffersService(
+      mockDb as unknown as PhilpzoDatabase,
+      mockAudit,
+    );
+
+    await service.updateOffer(principal, 'offer-approved-1', { pricePaise: 189900 }, {});
+
+    expect(mockDb.select).toHaveBeenCalledWith();
+    expect(mockDb.forSpy).toHaveBeenCalledWith('update');
   });
 });
