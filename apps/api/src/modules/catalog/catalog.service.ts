@@ -268,6 +268,35 @@ export class CatalogService {
                 eq(schema.productVariants.status, 'ACTIVE'),
               ),
             )
+            .orderBy(asc(schema.productVariants.displayOrder))
+        : [];
+
+    const variantIds = variants.map((v) => v.id);
+    const offerRows =
+      variantIds.length > 0
+        ? await this.db
+            .select({
+              offer: schema.vendorOffers,
+              vendor: {
+                id: schema.vendors.id,
+                slug: schema.vendors.slug,
+                displayName: schema.vendors.displayName,
+                publicStoreName: schema.vendors.publicStoreName,
+                isDemo: schema.vendors.isDemo,
+                demoDisclaimer: schema.vendors.demoDisclaimer,
+              },
+            })
+            .from(schema.vendorOffers)
+            .innerJoin(schema.vendors, eq(schema.vendorOffers.vendorId, schema.vendors.id))
+            .where(
+              and(
+                inArray(schema.vendorOffers.productVariantId, variantIds),
+                eq(schema.vendorOffers.moderationStatus, 'APPROVED'),
+                eq(schema.vendorOffers.status, 'ACTIVE'),
+                eq(schema.vendors.status, 'APPROVED'),
+                eq(schema.vendors.kycStatus, 'APPROVED'),
+              ),
+            )
         : [];
 
     const mediaByProduct = new Map<string, typeof approvedMedia>();
@@ -279,8 +308,19 @@ export class CatalogService {
     }
 
     const variantCountByProduct = new Map<string, number>();
+    const defaultVariantByProduct = new Map<string, (typeof variants)[number]>();
     for (const v of variants) {
       variantCountByProduct.set(v.productId, (variantCountByProduct.get(v.productId) ?? 0) + 1);
+      if (!defaultVariantByProduct.has(v.productId)) {
+        defaultVariantByProduct.set(v.productId, v);
+      }
+    }
+
+    const offersByProduct = new Map<string, typeof offerRows>();
+    for (const row of offerRows) {
+      const list = offersByProduct.get(row.offer.productId) ?? [];
+      list.push(row);
+      offersByProduct.set(row.offer.productId, list);
     }
 
     const items = rows.map((r) => {
@@ -291,16 +331,72 @@ export class CatalogService {
         url: `/api/v1/catalog/media/${m.id}/content`,
         provenanceSource: m.provenanceSource,
       }));
+      const defaultVar = defaultVariantByProduct.get(r.product.id) ?? null;
+      const candidates = (offersByProduct.get(r.product.id) ?? []).map((o) => ({
+        offerId: o.offer.id,
+        vendorId: o.vendor.id,
+        vendorSlug: o.vendor.slug,
+        vendorDisplayName: o.vendor.publicStoreName ?? o.vendor.displayName,
+        vendorIsDemo: o.vendor.isDemo,
+        vendorDemoDisclaimer: o.vendor.demoDisclaimer,
+        productId: o.offer.productId,
+        productVariantId: o.offer.productVariantId,
+        sellerSku: o.offer.sellerSku,
+        currency: o.offer.currency,
+        pricePaise: o.offer.pricePaise,
+        compareAtPricePaise: o.offer.compareAtPricePaise,
+        conditionNote: o.offer.conditionNote,
+        dispatchHandlingDays: o.offer.dispatchHandlingDays,
+        isDemo: o.offer.isDemo,
+        approvedAt: o.offer.approvedAt,
+      }));
+      const rankedOffers = rankVendorOffersDeterministically(candidates);
+      const bestOffer = rankedOffers[0] ?? null;
+      const discountPercent =
+        bestOffer &&
+        bestOffer.compareAtPricePaise &&
+        bestOffer.compareAtPricePaise > bestOffer.pricePaise
+          ? Math.round(
+              ((bestOffer.compareAtPricePaise - bestOffer.pricePaise) /
+                bestOffer.compareAtPricePaise) *
+                100,
+            )
+          : 0;
+
       return {
         id: r.product.id,
         slug: r.product.slug,
         name: r.product.name,
         description: r.product.description,
+        attributes: r.product.attributes,
         isDemo: r.product.isDemo,
         demoLabel: r.product.demoLabel,
         category: r.category,
         brand: r.brand,
         variantCount: variantCountByProduct.get(r.product.id) ?? 0,
+        defaultVariant: defaultVar
+          ? {
+              id: defaultVar.id,
+              sku: defaultVar.sku,
+              title: defaultVar.title,
+              attributes: defaultVar.attributes,
+            }
+          : null,
+        offerCount: rankedOffers.length,
+        lowestOffer: bestOffer
+          ? {
+              offerId: bestOffer.offerId,
+              variantId: bestOffer.productVariantId,
+              pricePaise: bestOffer.pricePaise,
+              formattedPriceInr: bestOffer.formattedPriceInr,
+              compareAtPricePaise: bestOffer.compareAtPricePaise,
+              formattedCompareAtInr: bestOffer.formattedCompareAtInr,
+              savingsPaise: bestOffer.savingsPaise,
+              discountPercent,
+              vendorName: bestOffer.vendor.publicStoreName,
+              dispatchHandlingDays: bestOffer.dispatchHandlingDays,
+            }
+          : null,
         primaryMedia: media[0] ?? null,
         createdAt: r.product.createdAt,
       };
@@ -1057,10 +1153,32 @@ export class CatalogService {
       .select()
       .from(schema.mediaAssets)
       .where(eq(schema.mediaAssets.id, assetId))
+      .for('update')
       .limit(1);
 
     if (!asset) {
       throw new NotFoundException({ code: 'MEDIA_NOT_FOUND', message: 'Media asset not found' });
+    }
+
+    // A3: Protect approved media from overwrite
+    if (asset.moderationStatus === 'APPROVED') {
+      await this.auditService.record({
+        actorUserId: actor.userId,
+        actorRealm: actor.realm,
+        action: 'CATALOG_MEDIA_OVERWRITE_BLOCKED',
+        targetType: 'media_asset',
+        targetId: assetId,
+        realm: actor.realm,
+        vendorId: asset.vendorId,
+        correlationId: ctx.correlationId,
+        ipAddress: ctx.ipAddress,
+        userAgent: ctx.userAgent,
+        metadata: { reason: 'approved_media_cannot_be_overwritten' },
+      });
+      throw new ConflictException({
+        code: 'APPROVED_MEDIA_IMMUTABLE',
+        message: 'Approved media cannot be overwritten. Create a new media asset instead.',
+      });
     }
 
     assertAuthoringAccess(actor, asset.vendorId);
@@ -1131,10 +1249,32 @@ export class CatalogService {
       .select()
       .from(schema.mediaAssets)
       .where(eq(schema.mediaAssets.id, assetId))
+      .for('update')
       .limit(1);
 
     if (!asset) {
       throw new NotFoundException({ code: 'MEDIA_NOT_FOUND', message: 'Media asset not found' });
+    }
+
+    // A3: Protect approved media from overwrite
+    if (asset.moderationStatus === 'APPROVED') {
+      await this.auditService.record({
+        actorUserId: actor.userId,
+        actorRealm: actor.realm,
+        action: 'CATALOG_MEDIA_OVERWRITE_BLOCKED',
+        targetType: 'media_asset',
+        targetId: assetId,
+        realm: actor.realm,
+        vendorId: asset.vendorId,
+        correlationId: ctx.correlationId,
+        ipAddress: ctx.ipAddress,
+        userAgent: ctx.userAgent,
+        metadata: { reason: 'approved_media_cannot_be_overwritten' },
+      });
+      throw new ConflictException({
+        code: 'APPROVED_MEDIA_IMMUTABLE',
+        message: 'Approved media cannot be overwritten. Create a new media asset instead.',
+      });
     }
 
     assertAuthoringAccess(actor, asset.vendorId);

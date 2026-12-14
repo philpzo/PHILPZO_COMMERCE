@@ -6,6 +6,7 @@ import { loadApiEnv } from './common/env';
 import { EnvelopeInterceptor } from './common/envelope.interceptor';
 import { HttpExceptionFilter } from './common/http-exception.filter';
 import { AppModule } from './app.module';
+import { json, raw } from 'express';
 
 export async function createConfiguredApp(): Promise<{
   app: INestApplication;
@@ -20,6 +21,23 @@ export async function createConfiguredApp(): Promise<{
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Correlation-Id'],
   });
+
+  // Global JSON parser with standard limit (100kb default)
+  app.use(json({ limit: '100kb' }));
+
+  // A6: Route-specific raw body parsing for binary upload endpoints
+  // These routes need larger limits for binary image/PDF uploads
+  const binaryUploadRoutes = [
+    '/api/v1/catalog/media/:assetId/upload',
+    '/api/v1/vendor/applications/kyc/:documentId/upload',
+  ];
+
+  for (const route of binaryUploadRoutes) {
+    app.use(route, raw({
+      type: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'application/octet-stream'],
+      limit: env.MEDIA_MAX_UPLOAD_BYTES ? `${env.MEDIA_MAX_UPLOAD_BYTES / 1024}kb` : '5mb',
+    }));
+  }
 
   app.setGlobalPrefix('api/v1');
   app.useGlobalInterceptors(new EnvelopeInterceptor());

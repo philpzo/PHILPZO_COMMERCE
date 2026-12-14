@@ -390,7 +390,11 @@ function stopTrackedProcesses(quietIfNone = false) {
   return 0;
 }
 
-async function startPlatform() {
+async function startPlatform({
+  autoBuild = false,
+  autoMigrateSeed = false,
+  allowAlreadyRunning = false,
+} = {}) {
   console.log('======================================================================');
   console.log(' PHILPZO COMMERCE — Local Development Launcher');
   console.log(' Market: India-first (INR) | Local Dev Stack Only');
@@ -408,19 +412,6 @@ async function startPlatform() {
   if (!existsSync(resolve(ROOT_DIR, 'node_modules'))) {
     console.error('\n[ERROR] Workspace dependencies (node_modules) are not installed.');
     console.error('Action: Run "pnpm install" manually once, then re-run START.bat.');
-    return 1;
-  }
-
-  const requiredDistPaths = [
-    resolve(ROOT_DIR, 'packages', 'contracts', 'dist', 'index.js'),
-    resolve(ROOT_DIR, 'database', 'dist', 'src', 'index.js'),
-  ];
-  const missingDist = requiredDistPaths.filter((p) => !existsSync(p));
-  if (missingDist.length > 0) {
-    console.error('\n[ERROR] Built shared workspace packages (dist/) are missing.');
-    console.error(
-      'Action: Run "pnpm --filter \\"./packages/*\\" --filter @philpzo/database build" once, then re-run START.bat.',
-    );
     return 1;
   }
 
@@ -442,6 +433,40 @@ async function startPlatform() {
   const fileEnv = parseEnvFile(ENV_FILE);
   const childEnv = { ...process.env, ...fileEnv };
 
+  const requiredDistPaths = [
+    resolve(ROOT_DIR, 'packages', 'contracts', 'dist', 'index.js'),
+    resolve(ROOT_DIR, 'database', 'dist', 'src', 'index.js'),
+  ];
+  let missingDist = requiredDistPaths.filter((p) => !existsSync(p));
+  if (missingDist.length > 0 && autoBuild) {
+    console.log('\n[0/4] Building shared workspace packages and database package...');
+    try {
+      execFileSync(
+        pnpmRunner.bin,
+        [
+          ...pnpmRunner.prefixArgs,
+          '--filter',
+          './packages/*',
+          '--filter',
+          '@philpzo/database',
+          'build',
+        ],
+        { cwd: ROOT_DIR, stdio: 'inherit', env: childEnv },
+      );
+    } catch {
+      console.error('\n[ERROR] Failed to build workspace packages.');
+      return 1;
+    }
+    missingDist = requiredDistPaths.filter((p) => !existsSync(p));
+  }
+  if (missingDist.length > 0) {
+    console.error('\n[ERROR] Built shared workspace packages (dist/) are missing.');
+    console.error(
+      'Action: Run "pnpm --filter \\"./packages/*\\" --filter @philpzo/database build" once, then re-run START.bat.',
+    );
+    return 1;
+  }
+
   const requiredEnvKeys = [
     'DATABASE_URL',
     'JWT_ACCESS_SECRET',
@@ -462,6 +487,13 @@ async function startPlatform() {
       const existing = JSON.parse(readFileSync(PIDS_FILE, 'utf8'));
       const running = (existing?.services || []).filter((s) => isPidAlive(s.pid));
       if (running.length > 0) {
+        if (allowAlreadyRunning) {
+          console.log('\n[READY] PHILPZO Commerce preview servers are already running:');
+          for (const s of running) {
+            console.log(`  - ${s.label}: ${s.url} (PID ${s.pid})`);
+          }
+          return 0;
+        }
         console.error('\n[ERROR] PHILPZO Commerce launcher processes are already running:');
         for (const s of running) {
           console.error(`  - ${s.label} (PID ${s.pid}, port ${s.port})`);
@@ -560,6 +592,25 @@ async function startPlatform() {
     return 1;
   }
   console.log('      PostgreSQL, Redis, and SeaweedFS S3 verified reachable.');
+
+  if (autoMigrateSeed) {
+    console.log('      Ensuring idempotent SQL migrations and demo seed are applied...');
+    try {
+      execFileSync(pnpmRunner.bin, [...pnpmRunner.prefixArgs, 'run', 'db:migrate'], {
+        cwd: ROOT_DIR,
+        stdio: 'inherit',
+        env: childEnv,
+      });
+      execFileSync(pnpmRunner.bin, [...pnpmRunner.prefixArgs, 'run', 'db:seed'], {
+        cwd: ROOT_DIR,
+        stdio: 'inherit',
+        env: childEnv,
+      });
+    } catch {
+      console.error('\n[ERROR] Failed to apply database migrations or demo seed.');
+      return 1;
+    }
+  }
 
   // 6. Start NestJS API + Next.js portals sequentially with readiness checks and rollback on failure
   const startedServices = [];
@@ -701,8 +752,13 @@ async function startPlatform() {
 const command = process.argv[2] || 'start';
 if (command === 'stop') {
   process.exit(stopTrackedProcesses(false));
-} else if (command === 'start') {
-  startPlatform()
+} else if (command === 'start' || command === 'preview') {
+  const isPreview = command === 'preview';
+  startPlatform({
+    autoBuild: isPreview,
+    autoMigrateSeed: isPreview,
+    allowAlreadyRunning: isPreview,
+  })
     .then((code) => process.exit(code))
     .catch((err) => {
       console.error(
@@ -712,6 +768,6 @@ if (command === 'stop') {
       process.exit(1);
     });
 } else {
-  console.error(`Unknown launcher command "${command}". Expected "start" or "stop".`);
+  console.error(`Unknown launcher command "${command}". Expected "start", "preview", or "stop".`);
   process.exit(1);
 }

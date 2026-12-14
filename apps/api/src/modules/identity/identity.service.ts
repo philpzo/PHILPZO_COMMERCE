@@ -653,64 +653,68 @@ export class IdentityService {
 
   async verifyOtp(dto: OtpVerify, ctx: RequestContextMeta) {
     const now = new Date();
-    const [challenge] = await this.db
-      .select()
-      .from(schema.otpChallenges)
-      .where(eq(schema.otpChallenges.id, dto.challengeId))
-      .limit(1);
 
-    if (!challenge || challenge.realm !== dto.realm) {
-      throw new UnauthorizedException({
-        code: 'OTP_INVALID',
-        message: 'OTP challenge not found for realm',
-      });
-    }
+    // A5: Use transaction with SELECT FOR UPDATE to prevent concurrent consumption
+    return this.db.transaction(async (tx) => {
+      const [challenge] = await tx
+        .select()
+        .from(schema.otpChallenges)
+        .where(eq(schema.otpChallenges.id, dto.challengeId))
+        .for('update')
+        .limit(1);
 
-    if (challenge.consumedAt || challenge.expiresAt <= now) {
-      throw new UnauthorizedException({
-        code: 'OTP_EXPIRED_OR_CONSUMED',
-        message: 'OTP challenge is expired or already consumed',
-      });
-    }
+      if (!challenge || challenge.realm !== dto.realm) {
+        throw new UnauthorizedException({
+          code: 'OTP_INVALID',
+          message: 'OTP challenge not found for realm',
+        });
+      }
 
-    if (challenge.attempts >= challenge.maxAttempts) {
-      throw new ForbiddenException({
-        code: 'OTP_MAX_ATTEMPTS',
-        message: 'Maximum OTP verification attempts exceeded',
-      });
-    }
+      if (challenge.consumedAt || challenge.expiresAt <= now) {
+        throw new UnauthorizedException({
+          code: 'OTP_EXPIRED_OR_CONSUMED',
+          message: 'OTP challenge is expired or already consumed',
+        });
+      }
 
-    const candidateHash = this.tokenService.hashToken(dto.code);
-    const match = timingSafeEqual(
-      Buffer.from(candidateHash, 'utf8'),
-      Buffer.from(challenge.codeHash, 'utf8'),
-    );
+      if (challenge.attempts >= challenge.maxAttempts) {
+        throw new ForbiddenException({
+          code: 'OTP_MAX_ATTEMPTS',
+          message: 'Maximum OTP verification attempts exceeded',
+        });
+      }
 
-    if (!match) {
-      await this.db
-        .update(schema.otpChallenges)
-        .set({ attempts: challenge.attempts + 1 })
-        .where(eq(schema.otpChallenges.id, challenge.id));
+      const candidateHash = this.tokenService.hashToken(dto.code);
+      const match = timingSafeEqual(
+        Buffer.from(candidateHash, 'utf8'),
+        Buffer.from(challenge.codeHash, 'utf8'),
+      );
 
-      await this.auditService.record({
-        actorUserId: challenge.userId,
-        actorRealm: dto.realm,
-        action: 'OTP_VERIFY_FAILED',
-        targetType: 'otp_challenge',
-        targetId: challenge.id,
-        realm: dto.realm,
-        correlationId: ctx.correlationId,
-        ipAddress: ctx.ipAddress,
-        userAgent: ctx.userAgent,
-      });
+      if (!match) {
+        await tx
+          .update(schema.otpChallenges)
+          .set({ attempts: challenge.attempts + 1 })
+          .where(eq(schema.otpChallenges.id, challenge.id));
 
-      throw new UnauthorizedException({
-        code: 'OTP_INVALID_CODE',
-        message: 'Invalid OTP code',
-      });
-    }
+        await this.auditService.record({
+          actorUserId: challenge.userId,
+          actorRealm: dto.realm,
+          action: 'OTP_VERIFY_FAILED',
+          targetType: 'otp_challenge',
+          targetId: challenge.id,
+          realm: dto.realm,
+          correlationId: ctx.correlationId,
+          ipAddress: ctx.ipAddress,
+          userAgent: ctx.userAgent,
+        }, tx);
 
-    await this.db.transaction(async (tx) => {
+        throw new UnauthorizedException({
+          code: 'OTP_INVALID_CODE',
+          message: 'Invalid OTP code',
+        });
+      }
+
+      // Successful verification - mark as consumed atomically
       await tx
         .update(schema.otpChallenges)
         .set({ consumedAt: now, attempts: challenge.attempts + 1 })
@@ -732,76 +736,90 @@ export class IdentityService {
           );
       }
 
-      await this.auditService.record(
-        {
+      await this.auditService.record({
+        actorUserId: challenge.userId,
+        actorRealm: dto.realm,
+        action: 'OTP_VERIFIED',
+        targetType: 'otp_challenge',
+        targetId: challenge.id,
+        realm: dto.realm,
+        correlationId: ctx.correlationId,
+        ipAddress: ctx.ipAddress,
+        userAgent: ctx.userAgent,
+        metadata: { purpose: challenge.purpose },
+      }, tx);
+
+      return { verified: true, purpose: challenge.purpose };
+    });
+  }
+
+  async confirmAccountRecovery(dto: AccountRecoveryConfirm, ctx: RequestContextMeta) {
+    const now = new Date();
+
+    // A5: Use transaction with SELECT FOR UPDATE for consistent verification
+    return this.db.transaction(async (tx) => {
+      const [challenge] = await tx
+        .select()
+        .from(schema.otpChallenges)
+        .where(eq(schema.otpChallenges.id, dto.challengeId))
+        .for('update')
+        .limit(1);
+
+      if (
+        !challenge ||
+        challenge.realm !== dto.realm ||
+        challenge.purpose !== 'password_reset' ||
+        !challenge.userId ||
+        challenge.consumedAt ||
+        challenge.expiresAt <= now
+      ) {
+        throw new UnauthorizedException({
+          code: 'RECOVERY_CHALLENGE_INVALID',
+          message: 'Recovery challenge is invalid or expired',
+        });
+      }
+
+      if (challenge.attempts >= challenge.maxAttempts) {
+        throw new ForbiddenException({
+          code: 'OTP_MAX_ATTEMPTS',
+          message: 'Maximum OTP attempts exceeded',
+        });
+      }
+
+      const candidateHash = this.tokenService.hashToken(dto.code);
+      const match = timingSafeEqual(
+        Buffer.from(candidateHash, 'utf8'),
+        Buffer.from(challenge.codeHash, 'utf8'),
+      );
+
+      if (!match) {
+        await tx
+          .update(schema.otpChallenges)
+          .set({ attempts: challenge.attempts + 1 })
+          .where(eq(schema.otpChallenges.id, challenge.id));
+
+        await this.auditService.record({
           actorUserId: challenge.userId,
           actorRealm: dto.realm,
-          action: 'OTP_VERIFIED',
+          action: 'OTP_VERIFY_FAILED',
           targetType: 'otp_challenge',
           targetId: challenge.id,
           realm: dto.realm,
           correlationId: ctx.correlationId,
           ipAddress: ctx.ipAddress,
           userAgent: ctx.userAgent,
-          metadata: { purpose: challenge.purpose },
-        },
-        tx,
-      );
-    });
+        }, tx);
 
-    return { verified: true, purpose: challenge.purpose };
-  }
+        throw new UnauthorizedException({
+          code: 'OTP_INVALID_CODE',
+          message: 'Invalid recovery code',
+        });
+      }
 
-  async confirmAccountRecovery(dto: AccountRecoveryConfirm, ctx: RequestContextMeta) {
-    const now = new Date();
-    const [challenge] = await this.db
-      .select()
-      .from(schema.otpChallenges)
-      .where(eq(schema.otpChallenges.id, dto.challengeId))
-      .limit(1);
+      const newPasswordHash = await this.passwordService.hashPassword(dto.newPassword);
+      const userId = challenge.userId;
 
-    if (
-      !challenge ||
-      challenge.realm !== dto.realm ||
-      challenge.purpose !== 'password_reset' ||
-      !challenge.userId ||
-      challenge.consumedAt ||
-      challenge.expiresAt <= now
-    ) {
-      throw new UnauthorizedException({
-        code: 'RECOVERY_CHALLENGE_INVALID',
-        message: 'Recovery challenge is invalid or expired',
-      });
-    }
-
-    if (challenge.attempts >= challenge.maxAttempts) {
-      throw new ForbiddenException({
-        code: 'OTP_MAX_ATTEMPTS',
-        message: 'Maximum OTP attempts exceeded',
-      });
-    }
-
-    const candidateHash = this.tokenService.hashToken(dto.code);
-    const match = timingSafeEqual(
-      Buffer.from(candidateHash, 'utf8'),
-      Buffer.from(challenge.codeHash, 'utf8'),
-    );
-
-    if (!match) {
-      await this.db
-        .update(schema.otpChallenges)
-        .set({ attempts: challenge.attempts + 1 })
-        .where(eq(schema.otpChallenges.id, challenge.id));
-      throw new UnauthorizedException({
-        code: 'OTP_INVALID_CODE',
-        message: 'Invalid recovery code',
-      });
-    }
-
-    const newPasswordHash = await this.passwordService.hashPassword(dto.newPassword);
-    const userId = challenge.userId;
-
-    await this.db.transaction(async (tx) => {
+      // Mark challenge as consumed atomically
       await tx
         .update(schema.otpChallenges)
         .set({ consumedAt: now, attempts: challenge.attempts + 1 })
@@ -838,9 +856,9 @@ export class IdentityService {
         },
         tx,
       );
-    });
 
-    return { recovered: true };
+      return { recovered: true };
+    });
   }
 
   async enrolAdminMfa(principal: AuthenticatedPrincipal, ctx: RequestContextMeta) {
@@ -851,29 +869,92 @@ export class IdentityService {
       });
     }
 
+    const now = new Date();
+
+    // Check for existing enrollment and enforce re-enrollment protection
+    const [existingEnrollment] = await this.db
+      .select()
+      .from(schema.adminMfaEnrollments)
+      .where(eq(schema.adminMfaEnrollments.userId, principal.userId))
+      .limit(1);
+
+    if (existingEnrollment && existingEnrollment.status === 'ENABLED') {
+      // Re-enrollment requires verified MFA on the current session
+      if (!principal.mfaVerified) {
+        await this.auditService.record({
+          actorUserId: principal.userId,
+          actorRealm: principal.realm,
+          action: 'ADMIN_MFA_REENROL_BLOCKED',
+          targetType: 'admin_mfa_enrollment',
+          targetId: principal.userId,
+          realm: 'admin',
+          correlationId: ctx.correlationId,
+          ipAddress: ctx.ipAddress,
+          userAgent: ctx.userAgent,
+          metadata: { reason: 'mfa_not_verified_on_session' },
+        });
+        throw new ForbiddenException({
+          code: 'MFA_REENROL_REQUIRES_VERIFIED_FACTOR',
+          message: 'Re-enrollment requires a verified MFA factor on the current session. Use a separate authorized recovery process for lost factors.',
+        });
+      }
+
+      // Verify possession of existing factor before allowing re-enrollment
+      // The principal.mfaVerified already confirms this for the session
+      // Proceed with replacement within a transaction
+    }
+
     const secret = this.tokenService.generateBase32Secret();
     const encryptedSecret = this.tokenService.encryptMfaSecret(secret);
     const recoveryCodes = Array.from({ length: 8 }, () => randomBytes(5).toString('hex'));
     const recoveryCodeHashes = recoveryCodes.map((c) => this.tokenService.hashToken(c));
 
-    await this.db
-      .insert(schema.adminMfaEnrollments)
-      .values({
-        userId: principal.userId,
-        totpSecretEncrypted: encryptedSecret,
-        recoveryCodeHashes,
-        status: 'PENDING',
-      })
-      .onConflictDoUpdate({
-        target: schema.adminMfaEnrollments.userId,
-        set: {
+    await this.db.transaction(async (tx) => {
+      if (existingEnrollment && existingEnrollment.status === 'ENABLED') {
+        // Archive the previous enrollment record before replacement
+        await this.auditService.record(
+          {
+            actorUserId: principal.userId,
+            actorRealm: principal.realm,
+            action: 'ADMIN_MFA_REENROLLED',
+            targetType: 'admin_mfa_enrollment',
+            targetId: principal.userId,
+            realm: 'admin',
+            correlationId: ctx.correlationId,
+            ipAddress: ctx.ipAddress,
+            userAgent: ctx.userAgent,
+            metadata: {
+              previousEnrollmentId: existingEnrollment.id,
+              previousStatus: existingEnrollment.status,
+              previousEnrolledAt: existingEnrollment.enrolledAt,
+              previousVerifiedAt: existingEnrollment.verifiedAt,
+            },
+          },
+          tx,
+        );
+      }
+
+      await tx
+        .insert(schema.adminMfaEnrollments)
+        .values({
+          userId: principal.userId,
           totpSecretEncrypted: encryptedSecret,
           recoveryCodeHashes,
           status: 'PENDING',
-          verifiedAt: null,
-          updatedAt: new Date(),
-        },
-      });
+          enrolledAt: now,
+        })
+        .onConflictDoUpdate({
+          target: schema.adminMfaEnrollments.userId,
+          set: {
+            totpSecretEncrypted: encryptedSecret,
+            recoveryCodeHashes,
+            status: 'PENDING',
+            verifiedAt: null,
+            enrolledAt: now,
+            updatedAt: now,
+          },
+        });
+    });
 
     await this.auditService.record({
       actorUserId: principal.userId,
@@ -885,6 +966,7 @@ export class IdentityService {
       correlationId: ctx.correlationId,
       ipAddress: ctx.ipAddress,
       userAgent: ctx.userAgent,
+      metadata: { reenrollment: !!existingEnrollment && existingEnrollment.status === 'ENABLED' },
     });
 
     const label = principal.email ?? principal.phone ?? principal.userId;

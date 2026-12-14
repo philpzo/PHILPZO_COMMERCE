@@ -28,7 +28,8 @@ const baseCustomer: AuthenticatedPrincipal = {
   status: 'ACTIVE',
   mfaVerified: false,
   roles: [],
-  permissions: new Set(['me:read']),
+  scopedPermissions: [],
+  globalPermissions: new Set(['me:read']),
   vendorIds: new Set(),
   locationIds: new Set(),
 };
@@ -64,7 +65,15 @@ describe('Identity Guards (Realm, MFA, Policy)', () => {
     const vendorA: AuthenticatedPrincipal = {
       ...baseCustomer,
       realm: 'vendor',
-      permissions: new Set(['vendor:profile:read']),
+      globalPermissions: new Set(),
+      scopedPermissions: [
+        {
+          permission: 'vendor:profile:read',
+          sourceRoleKey: 'vendor_owner',
+          scopeType: 'VENDOR',
+          scopeId: 'vendor-a',
+        },
+      ],
       vendorIds: new Set(['vendor-a']),
     };
 

@@ -15,6 +15,7 @@ import type {
   AuthenticatedPrincipal,
   PrincipalRoleAssignment,
   RequestWithPrincipal,
+  ScopedPermission,
 } from '../identity.types';
 
 @Injectable()
@@ -116,15 +117,29 @@ export class AuthGuard implements CanActivate {
       permsByRole.set(row.roleKey, list);
     }
 
-    const allPermissions = new Set<PermissionKey>();
+    const globalPermissions = new Set<PermissionKey>();
+    const scopedPermissions: ScopedPermission[] = [];
     const vendorIds = new Set<string>();
     const locationIds = new Set<string>();
 
     const principalRoles: PrincipalRoleAssignment[] = assignments.map((a) => {
       const perms = permsByRole.get(a.roleKey) ?? [];
+      const isGlobalScope = a.scopeType === 'GLOBAL' || a.scopeType === 'SELF';
+      const isVendorScope = a.scopeType === 'VENDOR' || a.scopeType === 'STORE' || a.scopeType === 'WAREHOUSE';
+
       for (const p of perms) {
-        allPermissions.add(p);
+        if (isGlobalScope) {
+          globalPermissions.add(p);
+        } else if (isVendorScope && a.scopeId) {
+          scopedPermissions.push({
+            permission: p,
+            sourceRoleKey: a.roleKey as RoleKey,
+            scopeType: a.scopeType as ScopeType,
+            scopeId: a.scopeId,
+          });
+        }
       }
+
       if (a.scopeType === 'VENDOR' && a.scopeId) {
         vendorIds.add(a.scopeId);
       }
@@ -179,7 +194,8 @@ export class AuthGuard implements CanActivate {
       status: userRow.status as UserStatus,
       mfaVerified: Boolean(sessionRow.mfaVerifiedAt && claims.mfaVerified),
       roles: principalRoles,
-      permissions: allPermissions,
+      scopedPermissions,
+      globalPermissions,
       vendorIds,
       locationIds,
     };

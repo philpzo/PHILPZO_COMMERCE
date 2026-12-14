@@ -149,7 +149,14 @@ export class VendorOnboardingService {
     return {
       vendor,
       membershipRoleKey: vendorRole?.roleKey ?? null,
-      permissions: Array.from(actor.permissions),
+      permissions: Array.from(
+        new Set([
+          ...actor.globalPermissions,
+          ...actor.scopedPermissions
+            .filter((sp) => sp.scopeId === null || sp.scopeId === vendorId)
+            .map((sp) => sp.permission),
+        ]),
+      ),
       application: application ?? null,
       kycDocuments: kycDocs.map((d) => toSafeKycDocumentView(d, 'vendor')),
       activeStaffCount: memberCountRow?.count ?? 0,
@@ -550,6 +557,7 @@ export class VendorOnboardingService {
       .select()
       .from(schema.vendorKycDocuments)
       .where(eq(schema.vendorKycDocuments.id, documentId))
+      .for('update')
       .limit(1);
 
     if (!doc) {
@@ -558,6 +566,28 @@ export class VendorOnboardingService {
         message: 'KYC document not found',
       });
     }
+
+    // A4: Protect VERIFIED_INTERNALLY KYC documents from overwrite
+    if (doc.verificationStatus === 'VERIFIED_INTERNALLY') {
+      await this.auditService.record({
+        actorUserId: actor.userId,
+        actorRealm: actor.realm,
+        action: 'VENDOR_KYC_DOCUMENT_OVERWRITE_BLOCKED',
+        targetType: 'vendor_kyc_document',
+        targetId: documentId,
+        realm: actor.realm,
+        vendorId: doc.vendorId,
+        correlationId: ctx.correlationId,
+        ipAddress: ctx.ipAddress,
+        userAgent: ctx.userAgent,
+        metadata: { reason: 'verified_kyc_cannot_be_overwritten' },
+      });
+      throw new ConflictException({
+        code: 'VERIFIED_KYC_IMMUTABLE',
+        message: 'VERIFIED_INTERNALLY KYC documents cannot be overwritten. Submit a new document version instead.',
+      });
+    }
+
     assertVendorOwnership(actor, doc.vendorId);
 
     if (
@@ -629,6 +659,7 @@ export class VendorOnboardingService {
       .select()
       .from(schema.vendorKycDocuments)
       .where(eq(schema.vendorKycDocuments.id, documentId))
+      .for('update')
       .limit(1);
 
     if (!doc) {
@@ -637,6 +668,28 @@ export class VendorOnboardingService {
         message: 'KYC document not found',
       });
     }
+
+    // A4: Protect VERIFIED_INTERNALLY KYC documents from overwrite
+    if (doc.verificationStatus === 'VERIFIED_INTERNALLY') {
+      await this.auditService.record({
+        actorUserId: actor.userId,
+        actorRealm: actor.realm,
+        action: 'VENDOR_KYC_DOCUMENT_OVERWRITE_BLOCKED',
+        targetType: 'vendor_kyc_document',
+        targetId: documentId,
+        realm: actor.realm,
+        vendorId: doc.vendorId,
+        correlationId: ctx.correlationId,
+        ipAddress: ctx.ipAddress,
+        userAgent: ctx.userAgent,
+        metadata: { reason: 'verified_kyc_cannot_be_overwritten' },
+      });
+      throw new ConflictException({
+        code: 'VERIFIED_KYC_IMMUTABLE',
+        message: 'VERIFIED_INTERNALLY KYC documents cannot be overwritten. Submit a new document version instead.',
+      });
+    }
+
     assertVendorOwnership(actor, doc.vendorId);
 
     const inspection = await this.mediaStorage.inspectUploadedObject(

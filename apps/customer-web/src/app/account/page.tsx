@@ -1,6 +1,8 @@
 import React from 'react';
 import { cookies } from 'next/headers';
-import { BrandShell, StatePanel, StatusBadge } from '@philpzo/ui-web';
+import { StatePanel, StatusBadge } from '@philpzo/ui-web';
+import { StorefrontChrome } from '../../components/StorefrontChrome';
+import { SignOutButton } from '../../components/SignOutButton';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:4000/api/v1';
 
@@ -10,15 +12,15 @@ export default async function CustomerAccountPage() {
 
   if (!token) {
     return (
-      <BrandShell portalTitle="My Account" realmLabel="customer">
+      <StorefrontChrome>
         <StatePanel
           state="permission-denied"
-          title="Authentication Required"
-          description="You must sign in to view your customer account."
+          title="Sign in to view your account"
+          description="Access your saved delivery addresses, profile details, and customer preferences."
           actionHref="/login"
           actionLabel="Sign In"
         />
-      </BrandShell>
+      </StorefrontChrome>
     );
   }
 
@@ -35,7 +37,7 @@ export default async function CustomerAccountPage() {
     if (!res.ok) {
       errorMsg = json?.error?.message ?? 'Session verification failed.';
     } else if (json.data?.realm !== 'customer') {
-      errorMsg = 'Realm mismatch: customer session required.';
+      errorMsg = 'Customer account session required.';
     } else {
       profile = json.data;
     }
@@ -45,35 +47,36 @@ export default async function CustomerAccountPage() {
 
   if (errorMsg || !profile) {
     return (
-      <BrandShell portalTitle="My Account" realmLabel="customer">
+      <StorefrontChrome>
         <StatePanel
           state="permission-denied"
-          title="Access Denied"
+          title="Session Expired or Invalid"
           description={errorMsg ?? 'Unable to verify session.'}
           actionHref="/login"
           actionLabel="Sign In Again"
         />
-      </BrandShell>
+      </StorefrontChrome>
     );
   }
 
   return (
-    <BrandShell
-      portalTitle="My Account"
-      realmLabel="customer"
-      navLinks={[{ href: '/', label: 'Home' }]}
-    >
-      <div style={{ display: 'grid', gap: '1rem' }}>
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <StatusBadge tone="success">SERVER SESSION VERIFIED</StatusBadge>
-          <StatusBadge tone="neutral">STATUS: {profile.status}</StatusBadge>
+    <StorefrontChrome>
+      <div style={{ display: 'grid', gap: '1rem', maxWidth: '720px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <StatusBadge tone="success">SIGNED IN</StatusBadge>
+            <StatusBadge tone="neutral">STATUS: {profile.status}</StatusBadge>
+          </div>
+          <SignOutButton />
         </div>
         <StatePanel
           state="success"
           title={`Welcome, ${profile.fullName}`}
-          description={`Authenticated email: ${profile.email ?? 'N/A'} (Realm: ${profile.realm})`}
+          description={`Signed in as ${profile.email ?? 'N/A'} (${profile.realm} account)`}
+          actionHref="/catalog"
+          actionLabel="Continue Shopping"
         />
       </div>
-    </BrandShell>
+    </StorefrontChrome>
   );
 }

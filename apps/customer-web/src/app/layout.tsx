@@ -1,6 +1,8 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { Cormorant_Garamond, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import './globals.css';
+import { StorefrontProvider } from '../components/StorefrontProvider';
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -17,9 +19,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'PHILPZO Commerce — Customer Storefront',
+  title: 'PHILPZO — Quick Commerce & Multi-Seller Marketplace',
   description:
-    'THINK BEYOND. CREATE BEYOND. India-first hybrid commerce platform (Development Shell).',
+    'THINK BEYOND. CREATE BEYOND. Shop 12-minute express groceries and flagship electronics & fashion across verified Indian sellers.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -28,7 +30,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       className={`${plusJakarta.variable} ${cormorant.variable} ${jetbrains.variable}`}
     >
-      <body style={{ margin: 0 }}>{children}</body>
+      <body>
+        <StorefrontProvider>{children}</StorefrontProvider>
+      </body>
     </html>
   );
 }

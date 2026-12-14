@@ -1,6 +1,9 @@
 import React from 'react';
-import { BrandShell, StatePanel, StatusBadge } from '@philpzo/ui-web';
+import Link from 'next/link';
+import { StatePanel, StatusBadge } from '@philpzo/ui-web';
 import { PHILPZO_COLORS } from '@philpzo/design-tokens';
+import { StorefrontChrome } from '../../../components/StorefrontChrome';
+import { INTERNAL_ATTRIBUTE_KEYS } from '../../../lib/catalog-types';
 import {
   ProductDetailClient,
   type ProductMediaView,
@@ -51,16 +54,12 @@ export default async function ProductDetailPage(props: { params: Promise<{ slug:
     product = null;
   }
 
+  const visibleSpecs = product
+    ? Object.entries(product.attributes).filter(([k]) => !INTERNAL_ATTRIBUTE_KEYS.has(k))
+    : [];
+
   return (
-    <BrandShell
-      portalTitle="Product Detail"
-      realmLabel="customer"
-      navLinks={[
-        { href: '/', label: 'Home' },
-        { href: '/catalog', label: 'Browse Catalog' },
-        { href: '/login', label: 'Sign In' },
-      ]}
-    >
+    <StorefrontChrome>
       {notFound ? (
         <StatePanel
           state="empty"
@@ -78,55 +77,75 @@ export default async function ProductDetailPage(props: { params: Promise<{ slug:
           actionLabel="Back to Catalog"
         />
       ) : (
-        <div style={{ display: 'grid', gap: '1.5rem' }}>
+        <div style={{ display: 'grid', gap: '1.35rem' }}>
+          <nav aria-label="Breadcrumb" style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+            <Link href="/" style={{ textDecoration: 'none', color: PHILPZO_COLORS.burgundy, fontWeight: 600 }}>
+              Home
+            </Link>
+            <span>/</span>
+            <Link
+              href={`/catalog?category=${encodeURIComponent(product.category.slug)}`}
+              style={{ textDecoration: 'none', color: PHILPZO_COLORS.burgundy, fontWeight: 600 }}
+            >
+              {product.category.name}
+            </Link>
+            <span>/</span>
+            <span>{product.name}</span>
+          </nav>
+
           <div
             style={{
               backgroundColor: PHILPZO_COLORS.white,
               border: `1px solid ${PHILPZO_COLORS.borderWarm}`,
-              borderRadius: '0.75rem',
-              padding: '1.5rem',
+              borderRadius: '0.9rem',
+              padding: '1.35rem',
               display: 'grid',
-              gap: '0.75rem',
+              gap: '0.65rem',
             }}
           >
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-              {product.isDemo ? (
-                <StatusBadge tone="warning">{product.demoLabel ?? 'DEMO PRODUCT'}</StatusBadge>
-              ) : null}
               <StatusBadge tone="brand">{product.category.name}</StatusBadge>
               <StatusBadge tone="neutral">{product.brand.name}</StatusBadge>
+              {product.isDemo ? (
+                <StatusBadge tone="warning">{product.demoLabel ?? 'SAMPLE FIXTURE'}</StatusBadge>
+              ) : null}
             </div>
             <h1
               style={{
                 margin: 0,
                 fontFamily: 'var(--font-display, Georgia, serif)',
-                fontSize: '1.9rem',
+                fontSize: 'clamp(1.5rem, 2.5vw, 2rem)',
               }}
             >
               {product.name}
             </h1>
-            <p style={{ margin: 0, color: PHILPZO_COLORS.charcoalMuted }}>{product.description}</p>
-            {product.brand.demoDisclaimer ? (
-              <p style={{ margin: 0, fontSize: '0.82rem', color: PHILPZO_COLORS.warning }}>
-                {product.brand.demoDisclaimer}
-              </p>
+            <p style={{ margin: 0, color: PHILPZO_COLORS.charcoalMuted, maxWidth: '75ch', lineHeight: 1.55 }}>
+              {product.description}
+            </p>
+            {visibleSpecs.length > 0 ? (
+              <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', marginTop: '0.2rem' }}>
+                {visibleSpecs.map(([k, v]) => (
+                  <StatusBadge key={k} tone="neutral">
+                    {k}: {String(v)}
+                  </StatusBadge>
+                ))}
+              </div>
             ) : null}
-            <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-              {Object.entries(product.attributes).map(([k, v]) => (
-                <StatusBadge key={k} tone="neutral">
-                  {k}: {String(v)}
-                </StatusBadge>
-              ))}
-            </div>
           </div>
 
           <ProductDetailClient
+            productId={product.id}
+            productSlug={product.slug}
+            productName={product.name}
+            brandName={product.brand.name}
+            categorySlug={product.category.slug}
+            productAttributes={product.attributes}
             variants={product.variants}
             media={product.media}
             offersByVariantId={product.offersByVariantId ?? {}}
           />
         </div>
       )}
-    </BrandShell>
+    </StorefrontChrome>
   );
 }
