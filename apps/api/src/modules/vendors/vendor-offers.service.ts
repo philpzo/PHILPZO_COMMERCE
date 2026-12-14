@@ -17,7 +17,7 @@ import { and, desc, eq, inArray } from 'drizzle-orm';
 import { DRIZZLE_DB } from '../../infra/database.module';
 import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedPrincipal } from '../identity/identity.types';
-import { rankVendorOffersDeterministically, type RankedVendorOffer } from './vendor-ranking';
+import { rankVendorOffersDeterministically, type RankedVendorOffer } from '@philpzo/contracts';
 import {
   assertVendorOwnership,
   canTransitionOfferModeration,

@@ -11,6 +11,7 @@ import {
 } from '../lib/catalog-types';
 import { useStorefront } from './StorefrontProvider';
 import { Tilt3DCard } from './Tilt3DCard';
+import { CinematicFlipStage } from './CinematicFlipStage';
 
 export function ProductCard({ product }: { product: PublicProductSummary }) {
   const {
@@ -36,9 +37,6 @@ export function ProductCard({ product }: { product: PublicProductSummary }) {
 
   const wishlisted = isWishlisted(product.id);
   const compared = isCompared(product.id);
-  const microOfferText =
-    meta.badge ??
-    (offer && offer.pricePaise >= 20000 ? '5% UPI Cashback' : 'Best Seller');
 
   const handleAdd = () => {
     if (!offer || !variant) return;
@@ -59,7 +57,7 @@ export function ProductCard({ product }: { product: PublicProductSummary }) {
   };
 
   return (
-    <Tilt3DCard className="product-card" maxTilt={7}>
+    <Tilt3DCard className="product-card" maxTilt={4}>
       <div
         className="depth-layer-2"
         style={{
@@ -185,38 +183,34 @@ export function ProductCard({ product }: { product: PublicProductSummary }) {
         </div>
       </div>
 
-      <div className="depth-layer-1" style={{ position: 'relative' }}>
-        <Link href={`/catalog/${product.slug}`} className="product-card-media">
-          {product.primaryMedia ? (
-            <img
-              src={`/api/media/${product.primaryMedia.id}`}
-              alt={product.primaryMedia.altText || product.name}
-            />
-          ) : (
-            <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>No image</span>
-          )}
-        </Link>
-
-        <span
-          className="glass-pill depth-layer-2"
-          style={{
-            position: 'absolute',
-            left: '0.45rem',
-            bottom: '0.45rem',
-            fontSize: '0.66rem',
-            fontWeight: 700,
-            padding: '0.18rem 0.48rem',
-            borderRadius: '999px',
-            background: 'rgba(255, 255, 255, 0.9)',
-            color: PHILPZO_COLORS.antiqueGoldAccessible,
-            border: '1px solid rgba(214, 168, 75, 0.45)',
-            pointerEvents: 'none',
-            boxShadow: '0 4px 10px rgba(34, 31, 29, 0.08)',
-          }}
-        >
-          {microOfferText}
-        </span>
-      </div>
+      <CinematicFlipStage
+        compact={true}
+        aspectRatio="1 / 1"
+        imageSrc={product.primaryMedia ? `/api/media/${product.primaryMedia.id}` : null}
+        imageAlt={product.primaryMedia?.altText || product.name}
+        title={product.name}
+        subtitle={
+          variant
+            ? `${product.brand.name} · ${variant.title}`
+            : product.brand.name
+        }
+        badgeText={
+          offer && offer.discountPercent > 0
+            ? `${offer.discountPercent}% OFF`
+            : meta.badge ?? undefined
+        }
+        priceLabel={offer ? formatInr(offer.pricePaise) : undefined}
+        etaLabel={
+          mode === 'QUICK'
+            ? `${selectedHub.etaMins} MINS`
+            : meta.etaText ?? '2-3 DAYS'
+        }
+        ratingLabel={`★ ${meta.rating.toFixed(1)}`}
+        highlights={meta.highlights}
+        accentTone={mode === 'QUICK' ? 'quick' : 'marketplace'}
+        href={`/catalog/${product.slug}`}
+        ctaLabel="Open Details"
+      />
 
       <div style={{ display: 'grid', gap: '0.28rem', flex: 1 }}>
         <div

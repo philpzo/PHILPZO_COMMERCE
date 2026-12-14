@@ -37,6 +37,7 @@ export function VendorStaffClient({
 }) {
   const router = useRouter();
   const [email, setEmail] = useState('');
+  const [roleEdits, setRoleEdits] = useState<Record<string, string>>({});
   const [fullName, setFullName] = useState('');
   const [roleKey, setRoleKey] = useState<string>('vendor_offer_manager');
   const [temporaryPassword, setTemporaryPassword] = useState('');
@@ -63,7 +64,7 @@ export function VendorStaffClient({
         return;
       }
       setSuccess('Staff member added with scoped vendor role.');
-      window.location.reload();
+      router.refresh();
     } catch {
       setError('Unable to reach staff membership service.');
     } finally {
@@ -87,7 +88,7 @@ export function VendorStaffClient({
         return;
       }
       setSuccess('Membership updated.');
-      window.location.reload();
+      router.refresh();
     } catch {
       setError('Unable to update staff membership.');
     } finally {
@@ -109,7 +110,7 @@ export function VendorStaffClient({
         return;
       }
       setSuccess('Membership revoked immediately.');
-      window.location.reload();
+      router.refresh();
     } catch {
       setError('Unable to revoke membership.');
     } finally {
@@ -268,9 +269,9 @@ export function VendorStaffClient({
                     }}
                   >
                     <select
-                      defaultValue={m.roleKey}
+                      value={roleEdits[m.id] ?? m.roleKey}
+                      onChange={(e) => setRoleEdits({ ...roleEdits, [m.id]: e.target.value })}
                       disabled={loading}
-                      onChange={(e) => updateMember(m.id, { roleKey: e.target.value })}
                       style={{
                         padding: '0.4rem',
                         borderRadius: '0.35rem',
@@ -283,6 +284,29 @@ export function VendorStaffClient({
                         </option>
                       ))}
                     </select>
+                    {roleEdits[m.id] && roleEdits[m.id] !== m.roleKey ? (
+                      <Button
+                        type="button"
+                        variant="primary"
+                        disabled={loading}
+                        onClick={() => updateMember(m.id, { roleKey: roleEdits[m.id] })}
+                      >
+                        Save
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        disabled={loading}
+                        onClick={() =>
+                          updateMember(m.id, {
+                            status: m.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE',
+                          })
+                        }
+                      >
+                        {m.status === 'ACTIVE' ? 'Suspend' : 'Activate'}
+                      </Button>
+                    )}
                     <Button
                       type="button"
                       variant="secondary"

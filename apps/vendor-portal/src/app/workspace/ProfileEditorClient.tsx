@@ -41,9 +41,25 @@ export function ProfileEditorClient({
     setLoading(true);
     try {
       const payload: Record<string, unknown> = { displayName };
-      if (publicStoreName.trim()) payload.publicStoreName = publicStoreName.trim();
-      if (contactEmail.trim()) payload.contactEmail = contactEmail.trim();
-      if (contactPhone.trim()) payload.contactPhone = contactPhone.trim();
+
+      // Allow intentional clearing of optional fields
+      if (publicStoreName.trim()) {
+        payload.publicStoreName = publicStoreName.trim();
+      } else {
+        payload.publicStoreName = null; // Explicitly clear
+      }
+
+      if (contactEmail.trim()) {
+        payload.contactEmail = contactEmail.trim();
+      } else {
+        payload.contactEmail = null; // Explicitly clear
+      }
+
+      if (contactPhone.trim()) {
+        payload.contactPhone = contactPhone.trim();
+      } else {
+        payload.contactPhone = null; // Explicitly clear
+      }
 
       const res = await fetch('/api/vendor/profile', {
         method: 'PATCH',

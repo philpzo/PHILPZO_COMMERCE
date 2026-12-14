@@ -38,7 +38,7 @@ export function ModerationActionsClient({
         body: JSON.stringify({
           decision,
           reason: reason.trim() || undefined,
-          approvePendingMedia: true,
+          approvePendingMedia: decision === 'APPROVED',
         }),
       });
       const json = await res.json();

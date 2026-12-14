@@ -9,6 +9,7 @@ import {
   getProductMeta,
 } from '../lib/catalog-types';
 import { useStorefront } from './StorefrontProvider';
+import { CinematicFlipStage } from './CinematicFlipStage';
 
 export function QuickViewModal() {
   const {
@@ -191,61 +192,39 @@ export function QuickViewModal() {
             alignItems: 'start',
           }}
         >
-          <div
-            className="depth-layer-1"
-            style={{
-              position: 'relative',
-              aspectRatio: '1 / 1',
-              backgroundColor: '#fbfaf7',
-              borderRadius: '0.9rem',
-              border: '1px solid var(--border-warm)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '1.1rem',
-              overflow: 'hidden',
-            }}
-          >
-            {product.primaryMedia ? (
-              <img
-                src={`/api/media/${product.primaryMedia.id}`}
-                alt={product.primaryMedia.altText || product.name}
-                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-              />
-            ) : (
-              <span style={{ fontSize: '0.85rem', color: 'var(--ink-muted)' }}>
-                Studio preview unavailable
-              </span>
-            )}
-
-            <button
-              type="button"
-              aria-label={wishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
-              aria-pressed={wishlisted}
-              onClick={() => toggleWishlist(product.id)}
-              style={{
-                position: 'absolute',
-                top: '0.75rem',
-                right: '0.75rem',
-                width: '2.25rem',
-                height: '2.25rem',
-                borderRadius: '999px',
-                border: wishlisted
-                  ? `1px solid ${PHILPZO_COLORS.burgundy}`
-                  : '1px solid var(--border-warm)',
-                backgroundColor: wishlisted ? '#fdf2f6' : '#ffffff',
-                color: wishlisted ? PHILPZO_COLORS.burgundy : 'var(--ink-muted)',
-                fontSize: '1.05rem',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: 'var(--shadow-sm)',
-              }}
-            >
-              {wishlisted ? '♥' : '♡'}
-            </button>
-          </div>
+          <CinematicFlipStage
+            compact={false}
+            aspectRatio="1 / 1"
+            maxHeight="340px"
+            imageSrc={product.primaryMedia ? `/api/media/${product.primaryMedia.id}` : null}
+            imageAlt={product.primaryMedia?.altText || product.name}
+            title={product.name}
+            subtitle={
+              variant
+                ? `${product.brand.name} · ${variant.title}`
+                : product.brand.name
+            }
+            badgeText={
+              offer && offer.discountPercent > 0
+                ? `${offer.discountPercent}% OFF`
+                : meta.badge ?? undefined
+            }
+            priceLabel={offer ? formatInr(offer.pricePaise) : undefined}
+            etaLabel={
+              mode === 'QUICK'
+                ? `${selectedHub.etaMins} MINS`
+                : meta.etaText ?? '2-3 DAYS'
+            }
+            ratingLabel={`★ ${meta.rating.toFixed(1)} (${meta.reviewCount.toLocaleString('en-IN')})`}
+            highlights={
+              meta.highlights.length > 0
+                ? meta.highlights
+                : ['Open-Box Verified', '5% UPI Cashback', 'GST Invoice']
+            }
+            accentTone={mode === 'QUICK' ? 'quick' : 'marketplace'}
+            ctaLabel={offer ? `Buy Now · ${formatInr(offer.pricePaise)}` : undefined}
+            onCtaClick={offer && variant ? handleBuyNow : undefined}
+          />
 
           <div style={{ display: 'grid', gap: '0.85rem' }}>
             <div style={{ display: 'grid', gap: '0.35rem' }}>

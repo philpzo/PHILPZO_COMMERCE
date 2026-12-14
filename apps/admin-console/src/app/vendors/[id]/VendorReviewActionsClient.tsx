@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button, StatePanel, StatusBadge } from '@philpzo/ui-web';
 import { PHILPZO_COLORS } from '@philpzo/design-tokens';
 
@@ -25,6 +26,7 @@ export function VendorReviewActionsClient({
   applicationStatus: string;
   kycDocs: KycDocAdminView[];
 }) {
+  const router = useRouter();
   const [reason, setReason] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +60,7 @@ export function VendorReviewActionsClient({
         return;
       }
       setSuccess(`KYC document updated to ${decision}.`);
-      window.location.reload();
+      router.refresh();
     } catch {
       setError('Unable to reach KYC moderation API.');
     } finally {
@@ -94,7 +96,7 @@ export function VendorReviewActionsClient({
         return;
       }
       setSuccess(`Application transitioned to ${decision}.`);
-      window.location.reload();
+      router.refresh();
     } catch {
       setError('Unable to reach application moderation API.');
     } finally {

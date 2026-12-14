@@ -11,6 +11,7 @@ import {
   type PublicProductSummary,
 } from '../../../lib/catalog-types';
 import { useStorefront } from '../../../components/StorefrontProvider';
+import { CinematicFlipStage } from '../../../components/CinematicFlipStage';
 import { Tilt3DCard } from '../../../components/Tilt3DCard';
 
 export interface ProductVariantView {
@@ -116,6 +117,7 @@ export function ProductDetailClient({
   const [pincodeInput, setPincodeInput] = useState(selectedHub.pincode);
   const [checkedPincode, setCheckedPincode] = useState(selectedHub.pincode);
   const [pincodeError, setPincodeError] = useState<string | null>(null);
+  const [hoveredOfferId, setHoveredOfferId] = useState<string | null>(null);
 
   const activeVariant = variants.find((v) => v.id === selectedVariantId) ?? variants[0];
   const activeMedia = media.find((m) => m.id === selectedMediaId) ?? media[0];
@@ -227,6 +229,68 @@ export function ProductDetailClient({
 
   const emiPerMonthPaise = bestOffer ? Math.max(100, Math.round(bestOffer.pricePaise / 12)) : null;
 
+  const spotlightCards = useMemo(() => {
+    const variantSpecEntries = activeVariant
+      ? Object.entries(activeVariant.attributes)
+          .filter(([, val]) => val !== null && val !== undefined && String(val).trim() !== '')
+          .slice(0, 2)
+      : [];
+    const weightLabel = activeVariant?.weightGrams
+      ? activeVariant.weightGrams >= 1000
+        ? `${(activeVariant.weightGrams / 1000).toFixed(2).replace(/\.00$/, '')} kg Net`
+        : `${activeVariant.weightGrams} g Net`
+      : (activeVariant?.title ?? 'Verified Spec');
+    const specDetail =
+      variantSpecEntries.length > 0
+        ? variantSpecEntries.map(([k, v]) => `${k}: ${String(v)}`).join(' · ')
+        : `Option: ${activeVariant?.title ?? 'Standard Pack'}`;
+
+    const provenanceDetail = activeMedia?.provenanceSource
+      ? `${activeMedia.provenanceSource} · GST Invoice`
+      : 'Verified Seller · GST Tax Invoice';
+
+    const dispatchTitle =
+      mode === 'QUICK'
+        ? `${selectedHub.etaMins}-Min Express`
+        : bestOffer?.dispatchHandlingDays
+          ? `${bestOffer.dispatchHandlingDays}-Day Dispatch`
+          : (meta.etaText ?? '2-3 Days');
+    const dispatchDetail =
+      mode === 'QUICK'
+        ? `${selectedHub.hubName} · ${selectedHub.city}`
+        : `${selectedHub.city} Network · Easy Returns`;
+
+    return [
+      {
+        id: 'variant-spec',
+        eyebrow: `SPEC · ${activeVariant?.sku ?? 'ORIGINAL'}`,
+        title: weightLabel,
+        detail: specDetail,
+        accentColor: PHILPZO_COLORS.burgundy,
+        badgeBg: '#f6edf1',
+        badgeBorder: '#e3c8d4',
+      },
+      {
+        id: 'provenance',
+        eyebrow: 'AUTHENTICITY',
+        title: '100% Genuine & Sealed',
+        detail: provenanceDetail,
+        accentColor: '#8c6718',
+        badgeBg: '#fef9eb',
+        badgeBorder: '#f3dfb0',
+      },
+      {
+        id: 'hub-dispatch',
+        eyebrow: mode === 'QUICK' ? 'HYPERLOCAL POD' : 'ASSURED DISPATCH',
+        title: dispatchTitle,
+        detail: dispatchDetail,
+        accentColor: mode === 'QUICK' ? '#0c7a48' : PHILPZO_COLORS.burgundy,
+        badgeBg: mode === 'QUICK' ? '#e6f6ee' : '#f6edf1',
+        badgeBorder: mode === 'QUICK' ? '#b4e2c9' : '#e3c8d4',
+      },
+    ];
+  }, [activeVariant, activeMedia, mode, selectedHub, bestOffer, meta.etaText]);
+
   const handleCheckPincode = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = pincodeInput.trim();
@@ -316,110 +380,32 @@ export function ProductDetailClient({
               boxShadow: 'var(--shadow-sm)',
             }}
           >
-            <Tilt3DCard
-              maxTilt={6}
-              glare={true}
-              style={{
-                position: 'relative',
-                aspectRatio: '1 / 1',
-                maxHeight: '390px',
-                width: '100%',
-                backgroundColor: '#fbfaf7',
-                borderRadius: '0.85rem',
-                border: '1px solid #efe8da',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '1.5rem',
-              }}
-            >
-              {/* Floating 3D depth-layer-2 rating & discount chips */}
-              <div
-                className="depth-layer-2"
-                style={{
-                  position: 'absolute',
-                  top: '0.75rem',
-                  left: '0.75rem',
-                  right: '0.75rem',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: '0.4rem',
-                  pointerEvents: 'none',
-                  zIndex: 2,
-                }}
-              >
-                <span
-                  className="glass-pill tabular-nums"
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.9)',
-                    border: '1px solid #b4e2c9',
-                    color: '#0c7a48',
-                    padding: '0.26rem 0.6rem',
-                    borderRadius: '999px',
-                    fontSize: '0.76rem',
-                    fontWeight: 800,
-                    boxShadow: '0 6px 14px rgba(12, 122, 72, 0.14)',
-                  }}
-                >
-                  ★ {meta.rating.toFixed(1)} · {meta.reviewCount.toLocaleString('en-IN')}
-                </span>
-
-                {discountPercent > 0 ? (
-                  <span
-                    className="glass-pill tabular-nums"
-                    style={{
-                      background: 'rgba(254, 243, 199, 0.94)',
-                      border: '1px solid #f59e0b',
-                      color: '#92400e',
-                      padding: '0.26rem 0.6rem',
-                      borderRadius: '999px',
-                      fontSize: '0.76rem',
-                      fontWeight: 800,
-                      boxShadow: '0 6px 14px rgba(146, 64, 14, 0.14)',
-                    }}
-                  >
-                    {discountPercent}% OFF
-                  </span>
-                ) : (
-                  <span
-                    className="glass-pill"
-                    style={{
-                      background: mode === 'QUICK' ? 'rgba(230, 246, 238, 0.92)' : 'rgba(246, 237, 241, 0.92)',
-                      border: mode === 'QUICK' ? '1px solid #b4e2c9' : '1px solid #e3c8d4',
-                      color: mode === 'QUICK' ? '#0c7a48' : PHILPZO_COLORS.burgundy,
-                      padding: '0.26rem 0.6rem',
-                      borderRadius: '999px',
-                      fontSize: '0.74rem',
-                      fontWeight: 800,
-                    }}
-                  >
-                    {mode === 'QUICK' ? `${selectedHub.etaMins}-MIN EXPRESS` : 'VERIFIED SELLER'}
-                  </span>
-                )}
-              </div>
-
-              <div
-                className="depth-layer-1"
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                {activeMedia ? (
-                  <img
-                    src={`/api/media/${activeMedia.id}`}
-                    alt={activeMedia.altText}
-                    style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                  />
-                ) : (
-                  <span style={{ color: PHILPZO_COLORS.charcoalMuted }}>No product image</span>
-                )}
-              </div>
-            </Tilt3DCard>
+            <CinematicFlipStage
+              imageSrc={activeMedia ? `/api/media/${activeMedia.id}` : null}
+              imageAlt={activeMedia?.altText ?? productName}
+              videoUrl={
+                typeof productAttributes.videoUrl === 'string'
+                  ? productAttributes.videoUrl
+                  : undefined
+              }
+              title={productName}
+              subtitle={`${brandName} · ${activeVariant?.title ?? ''}`}
+              badgeText={discountPercent > 0 ? `${discountPercent}% OFF` : meta.badge ?? undefined}
+              priceLabel={bestOffer ? formatInr(bestOffer.pricePaise) : undefined}
+              etaLabel={mode === 'QUICK' ? `${selectedHub.etaMins} MINS EXPRESS` : meta.etaText ?? '2-3 DAYS'}
+              ratingLabel={`★ ${meta.rating.toFixed(1)} (${meta.reviewCount.toLocaleString('en-IN')})`}
+              highlights={
+                meta.highlights.length > 0
+                  ? meta.highlights
+                  : ['Verified Quality', 'INR GST Invoice', 'Easy Returns']
+              }
+              accentTone={mode === 'QUICK' ? 'quick' : 'marketplace'}
+              aspectRatio="1 / 1"
+              maxHeight="400px"
+              compact={false}
+              ctaLabel={bestOffer ? `Buy Now · ${formatInr(bestOffer.pricePaise)}` : undefined}
+              onCtaClick={bestOffer ? () => handleAddOffer(bestOffer, true) : undefined}
+            />
 
             {media.length > 1 ? (
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -429,22 +415,97 @@ export function ProductDetailClient({
                     type="button"
                     onClick={() => setSelectedMediaId(m.id)}
                     style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.45rem',
                       padding: '0.35rem 0.65rem',
-                      borderRadius: '0.45rem',
+                      borderRadius: '0.55rem',
                       border:
                         m.id === activeMedia?.id
                           ? `2px solid ${PHILPZO_COLORS.burgundy}`
                           : `1px solid ${PHILPZO_COLORS.borderWarm}`,
-                      backgroundColor: PHILPZO_COLORS.white,
+                      backgroundColor:
+                        m.id === activeMedia?.id ? '#f8eff3' : PHILPZO_COLORS.white,
                       cursor: 'pointer',
                       fontWeight: 600,
+                      fontSize: '0.8rem',
                     }}
                   >
-                    View {idx + 1}
+                    <img
+                      src={`/api/media/${m.id}`}
+                      alt={m.altText}
+                      style={{
+                        width: '24px',
+                        height: '24px',
+                        objectFit: 'contain',
+                        borderRadius: '0.3rem',
+                        backgroundColor: '#fbfaf7',
+                      }}
+                    />
+                    <span>View {idx + 1}</span>
                   </button>
                 ))}
               </div>
             ) : null}
+
+            {/* Cinematic Feature Spotlight Strip */}
+            <div
+              aria-label="Product Highlights Spotlight"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+                gap: '0.65rem',
+                perspective: '1000px',
+              }}
+            >
+              {spotlightCards.map((card) => (
+                <Tilt3DCard
+                  key={card.id}
+                  maxTilt={6}
+                  glare={true}
+                  className="bento-3d-tile"
+                  style={{
+                    padding: '0.78rem 0.85rem',
+                    borderRadius: '0.8rem',
+                    gap: '0.28rem',
+                    border: `1px solid ${card.badgeBorder}`,
+                    background: `linear-gradient(155deg, #ffffff 0%, ${card.badgeBg} 100%)`,
+                  }}
+                >
+                  <span
+                    className="depth-layer-2"
+                    style={{
+                      fontSize: '0.66rem',
+                      fontWeight: 800,
+                      letterSpacing: '0.04em',
+                      color: card.accentColor,
+                    }}
+                  >
+                    {card.eyebrow}
+                  </span>
+                  <strong
+                    className="depth-layer-1 tabular-nums"
+                    style={{
+                      fontSize: '0.86rem',
+                      fontWeight: 800,
+                      color: 'var(--ink-primary)',
+                      lineHeight: 1.25,
+                    }}
+                  >
+                    {card.title}
+                  </strong>
+                  <span
+                    style={{
+                      fontSize: '0.72rem',
+                      color: 'var(--ink-muted)',
+                      lineHeight: 1.35,
+                    }}
+                  >
+                    {card.detail}
+                  </span>
+                </Tilt3DCard>
+              ))}
+            </div>
           </div>
 
           {/* Customer Rating Breakdown Histogram */}
@@ -876,56 +937,73 @@ export function ProductDetailClient({
               </div>
             ) : (
               <div style={{ display: 'grid', gap: '0.65rem' }}>
-                {activeOffers.map((offer) => (
-                  <div
-                    key={offer.offerId}
-                    style={{
-                      padding: '0.85rem',
-                      borderRadius: '0.65rem',
-                      border: offer.isLowestPrice
-                        ? '2px solid #0c7a48'
-                        : `1px solid ${PHILPZO_COLORS.borderWarm}`,
-                      backgroundColor: offer.isLowestPrice ? '#f4fbf7' : '#ffffff',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      flexWrap: 'wrap',
-                      gap: '0.75rem',
-                    }}
-                  >
-                    <div style={{ display: 'grid', gap: '0.25rem' }}>
-                      <div style={{ display: 'flex', gap: '0.45rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                        <strong style={{ fontSize: '0.92rem' }}>{offer.vendor.publicStoreName}</strong>
-                        {offer.isLowestPrice ? (
-                          <StatusBadge tone="success">BEST PRICE</StatusBadge>
-                        ) : null}
-                      </div>
-                      <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-                        {offer.conditionNote ?? 'Verified seller listing'} · SKU {offer.sellerSku}
-                      </span>
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                      <div style={{ textAlign: 'right' }}>
-                        <div className="tabular-nums" style={{ fontWeight: 800, fontSize: '1.05rem' }}>
-                          {formatInr(offer.pricePaise)}
+                {activeOffers.map((offer) => {
+                  const isHovered = hoveredOfferId === offer.offerId;
+                  return (
+                    <div
+                      key={offer.offerId}
+                      onMouseEnter={() => setHoveredOfferId(offer.offerId)}
+                      onMouseLeave={() =>
+                        setHoveredOfferId((prev) => (prev === offer.offerId ? null : prev))
+                      }
+                      style={{
+                        padding: '0.85rem',
+                        borderRadius: '0.65rem',
+                        border: offer.isLowestPrice
+                          ? '2px solid #0c7a48'
+                          : isHovered
+                            ? '1px solid rgba(214, 168, 75, 0.78)'
+                            : `1px solid ${PHILPZO_COLORS.borderWarm}`,
+                        backgroundColor: offer.isLowestPrice ? '#f4fbf7' : '#ffffff',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: '0.75rem',
+                        transform: isHovered ? 'translateY(-3px)' : 'translateY(0)',
+                        boxShadow: isHovered
+                          ? 'var(--shadow-3d)'
+                          : offer.isLowestPrice
+                            ? '0 6px 18px rgba(12, 122, 72, 0.08)'
+                            : 'var(--shadow-sm)',
+                        transition:
+                          'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.2s ease',
+                      }}
+                    >
+                      <div style={{ display: 'grid', gap: '0.25rem' }}>
+                        <div style={{ display: 'flex', gap: '0.45rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                          <strong style={{ fontSize: '0.92rem' }}>{offer.vendor.publicStoreName}</strong>
+                          {offer.isLowestPrice ? (
+                            <StatusBadge tone="success">BEST PRICE</StatusBadge>
+                          ) : null}
                         </div>
-                        {offer.savingsPaise > 0 ? (
-                          <div style={{ fontSize: '0.74rem', color: '#0c7a48', fontWeight: 600 }}>
-                            Save {formatInr(offer.savingsPaise)}
-                          </div>
-                        ) : null}
+                        <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
+                          {offer.conditionNote ?? 'Verified seller listing'} · SKU {offer.sellerSku}
+                        </span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleAddOffer(offer, true)}
-                        className={`add-btn ${mode === 'MARKETPLACE' ? 'add-btn--market' : ''}`}
-                      >
-                        Select &amp; Buy
-                      </button>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                        <div style={{ textAlign: 'right' }}>
+                          <div className="tabular-nums" style={{ fontWeight: 800, fontSize: '1.05rem' }}>
+                            {formatInr(offer.pricePaise)}
+                          </div>
+                          {offer.savingsPaise > 0 ? (
+                            <div style={{ fontSize: '0.74rem', color: '#0c7a48', fontWeight: 600 }}>
+                              Save {formatInr(offer.savingsPaise)}
+                            </div>
+                          ) : null}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleAddOffer(offer, true)}
+                          className={`add-btn ${mode === 'MARKETPLACE' ? 'add-btn--market' : ''}`}
+                        >
+                          Select &amp; Buy
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

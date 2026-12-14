@@ -12,6 +12,7 @@ import {
   type FulfillmentMode,
   type PublicProductSummary,
 } from '../lib/catalog-types';
+import { CinematicFlipStage } from './CinematicFlipStage';
 import { ProductCard } from './ProductCard';
 import { StorefrontChrome } from './StorefrontChrome';
 import { useStorefront } from './StorefrontProvider';
@@ -602,37 +603,38 @@ export function CatalogGridClient({
                         borderRadius: '0.85rem',
                         padding: '0.85rem 1rem',
                         display: 'grid',
-                        gridTemplateColumns: '88px minmax(200px, 1fr) auto',
+                        gridTemplateColumns: '148px minmax(200px, 1fr) auto',
                         gap: '1rem',
                         alignItems: 'center',
                         boxShadow: 'var(--shadow-sm)',
                       }}
                     >
-                      <Link
-                        href={`/catalog/${p.slug}`}
-                        style={{
-                          width: '88px',
-                          height: '88px',
-                          background: '#fbfaf7',
-                          borderRadius: '0.65rem',
-                          border: '1px solid #f1ece2',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          padding: '0.35rem',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        {p.primaryMedia ? (
-                          <img
-                            src={`/api/media/${p.primaryMedia.id}`}
-                            alt={p.primaryMedia.altText || p.name}
-                            style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                          />
-                        ) : (
-                          <span style={{ fontSize: '0.7rem', color: 'var(--ink-muted)' }}>No img</span>
-                        )}
-                      </Link>
+                      <div style={{ width: '148px', flexShrink: 0 }}>
+                        <CinematicFlipStage
+                          compact={true}
+                          aspectRatio="1 / 1"
+                          imageSrc={p.primaryMedia ? `/api/media/${p.primaryMedia.id}` : null}
+                          imageAlt={p.primaryMedia?.altText || p.name}
+                          title={p.name}
+                          subtitle={`${p.brand.name} · ${variant ? variant.title : `${p.variantCount} options`}`}
+                          badgeText={
+                            offer && offer.discountPercent > 0
+                              ? `${offer.discountPercent}% OFF`
+                              : meta.badge ?? undefined
+                          }
+                          priceLabel={offer ? formatInr(offer.pricePaise) : undefined}
+                          etaLabel={
+                            pMode === 'QUICK'
+                              ? `${selectedHub.etaMins} MINS`
+                              : meta.etaText ?? '2-3 DAYS'
+                          }
+                          ratingLabel={`★ ${meta.rating.toFixed(1)}`}
+                          highlights={meta.highlights}
+                          accentTone={pMode === 'QUICK' ? 'quick' : 'marketplace'}
+                          href={`/catalog/${p.slug}`}
+                          ctaLabel="Open Details"
+                        />
+                      </div>
 
                       <div style={{ display: 'grid', gap: '0.3rem', minWidth: 0 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>

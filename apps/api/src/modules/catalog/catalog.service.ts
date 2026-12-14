@@ -26,7 +26,7 @@ import type { AuthenticatedPrincipal } from '../identity/identity.types';
 import {
   rankVendorOffersDeterministically,
   type RankedVendorOffer,
-} from '../vendors/vendor-ranking';
+} from '@philpzo/contracts';
 import { validateAttributesAgainstSchema } from './attribute-validator';
 import {
   ALLOWED_MIME_TO_EXT,
