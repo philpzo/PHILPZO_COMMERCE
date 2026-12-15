@@ -1,0 +1,24 @@
+-- Phase 6 Down Migration: Cart, Checkout, Promotions, Orders & Order Items
+
+DROP TABLE IF EXISTS returns CASCADE;
+DROP TABLE IF EXISTS order_items CASCADE;
+DROP TABLE IF EXISTS fulfilment_orders CASCADE;
+DROP TABLE IF EXISTS vendor_orders CASCADE;
+DROP TABLE IF EXISTS orders CASCADE;
+DROP TABLE IF EXISTS campaigns CASCADE;
+DROP TABLE IF EXISTS coupon_redemptions CASCADE;
+DROP TABLE IF EXISTS coupons CASCADE;
+DROP TABLE IF EXISTS quote_lines CASCADE;
+DROP TABLE IF EXISTS checkout_sessions CASCADE;
+DROP TABLE IF EXISTS cart_items CASCADE;
+DROP TABLE IF EXISTS carts CASCADE;
+
+DROP TYPE IF EXISTS return_status CASCADE;
+DROP TYPE IF EXISTS promotion_status CASCADE;
+DROP TYPE IF EXISTS coupon_type CASCADE;
+DROP TYPE IF EXISTS fulfilment_order_status CASCADE;
+DROP TYPE IF EXISTS vendor_order_status CASCADE;
+DROP TYPE IF EXISTS order_status CASCADE;
+DROP TYPE IF EXISTS checkout_session_status CASCADE;
+DROP TYPE IF EXISTS cart_status CASCADE;
+DROP TYPE IF EXISTS coupon_type CASCADE;

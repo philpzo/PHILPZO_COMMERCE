@@ -9,6 +9,11 @@ import { HealthModule } from './modules/health/health.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { VendorsModule } from './modules/vendors/vendors.module';
 import { OutboxModule } from './modules/outbox/outbox.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
+import { CartCheckoutModule } from './modules/cart-checkout/cart-checkout.module';
+import { PaymentsLedgerModule } from './modules/payments-ledger/payments-ledger.module';
+import { OrdersFulfilmentModule } from './modules/orders-fulfilment/orders-fulfilment.module';
+import { ShippingModule } from './modules/shipping/shipping.module';
 
 @Global()
 @Module({
@@ -21,6 +26,11 @@ import { OutboxModule } from './modules/outbox/outbox.module';
     CatalogModule,
     VendorsModule,
     OutboxModule,
+    InventoryModule,
+    CartCheckoutModule,
+    PaymentsLedgerModule,
+    OrdersFulfilmentModule,
+    ShippingModule,
   ],
   providers: [
     {
