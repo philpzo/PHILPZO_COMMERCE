@@ -20,7 +20,7 @@ export default async function AdminVendorApplicationDetailPage(props: {
           state="permission-denied"
           title="Admin Authentication Required"
           description="Sign in and verify Admin MFA to inspect vendor KYC submissions."
-          actionHref="/login"
+          actionHref="/admin/login"
           actionLabel="Admin Sign In"
         />
       </BrandShell>
@@ -45,7 +45,7 @@ export default async function AdminVendorApplicationDetailPage(props: {
             state="permission-denied"
             title="Unable to Load Application"
             description={json?.error?.message ?? 'Application not found or MFA required.'}
-            actionHref="/vendors"
+            actionHref="/admin/vendors"
             actionLabel="Back to Vendor Queue"
           />
         </BrandShell>

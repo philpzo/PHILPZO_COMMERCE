@@ -34,6 +34,10 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  basePath: '/operations',
+  images: {
+    unoptimized: true,
+  },
 };
 
 export default nextConfig;

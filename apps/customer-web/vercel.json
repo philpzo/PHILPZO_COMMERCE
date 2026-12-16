@@ -1,0 +1,28 @@
+{
+  "rewrites": [
+    {
+      "source": "/vendor",
+      "destination": "https://philpzo-vendor-portal.vercel.app/vendor"
+    },
+    {
+      "source": "/vendor/:path*",
+      "destination": "https://philpzo-vendor-portal.vercel.app/vendor/:path*"
+    },
+    {
+      "source": "/admin",
+      "destination": "https://philpzo-admin-console.vercel.app/admin"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "https://philpzo-admin-console.vercel.app/admin/:path*"
+    },
+    {
+      "source": "/operations",
+      "destination": "https://philpzo-operations-portal.vercel.app/operations"
+    },
+    {
+      "source": "/operations/:path*",
+      "destination": "https://philpzo-operations-portal.vercel.app/operations/:path*"
+    }
+  ]
+}

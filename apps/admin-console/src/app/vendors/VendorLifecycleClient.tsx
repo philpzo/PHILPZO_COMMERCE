@@ -30,7 +30,7 @@ export function VendorLifecycleClient({ vendors }: { vendors: VendorRow[] }) {
     setSuccess(null);
     setLoadingId(vendorId);
     try {
-      const res = await fetch(`/api/vendors/${encodeURIComponent(vendorId)}/${action}`, {
+      const res = await fetch(`/admin/api/vendors/${encodeURIComponent(vendorId)}/${action}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reason: reason.trim() }),

@@ -60,7 +60,7 @@ export default async function AdminCatalogReviewDetailPage(props: {
           state="permission-denied"
           title="Admin Authentication Required"
           description="Sign in and verify Admin MFA to inspect this submission."
-          actionHref="/login"
+          actionHref="/admin/login"
           actionLabel="Admin Sign In"
         />
       </BrandShell>
@@ -84,7 +84,7 @@ export default async function AdminCatalogReviewDetailPage(props: {
             state="permission-denied"
             title="Unable to Open Submission"
             description={json.error?.message ?? 'Product not found or MFA required.'}
-            actionHref="/catalog"
+            actionHref="/admin/catalog"
             actionLabel="Back to Queue"
           />
         </BrandShell>
@@ -198,7 +198,7 @@ export default async function AdminCatalogReviewDetailPage(props: {
                   >
                     {m.uploadStatus === 'UPLOADED' ? (
                       <img
-                        src={`/api/catalog/media/${m.id}`}
+                        src={`/admin/api/catalog/media/${m.id}`}
                         alt={m.altText}
                         style={{ width: '96px', height: '96px', objectFit: 'contain' }}
                       />

@@ -61,7 +61,7 @@ export function ProfileEditorClient({
         payload.contactPhone = null; // Explicitly clear
       }
 
-      const res = await fetch('/api/vendor/profile', {
+      const res = await fetch('/vendor/api/vendor/profile', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

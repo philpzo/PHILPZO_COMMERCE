@@ -15,7 +15,7 @@ export default async function OperationsLocationPage() {
           state="permission-denied"
           title="Operations Authentication Required"
           description="Sign in with a store manager or warehouse staff account."
-          actionHref="/login"
+          actionHref="/operations/login"
           actionLabel="Operations Sign In"
         />
       </BrandShell>
@@ -35,7 +35,7 @@ export default async function OperationsLocationPage() {
             state="permission-denied"
             title="Operations Realm Required"
             description={meJson?.error?.message ?? 'Invalid operations session.'}
-            actionHref="/login"
+            actionHref="/operations/login"
             actionLabel="Operations Sign In"
           />
         </BrandShell>
@@ -79,7 +79,7 @@ export default async function OperationsLocationPage() {
       <BrandShell
         portalTitle="Location Context"
         realmLabel="operations"
-        navLinks={[{ href: '/', label: 'Overview' }]}
+        navLinks={[{ href: '/operations', label: 'Overview' }]}
       >
         <div style={{ display: 'grid', gap: '1rem' }}>
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>

@@ -5,12 +5,12 @@ export const VENDOR_API_BASE =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:4000/api/v1';
 
 export const VENDOR_NAV_LINKS = [
-  { href: '/', label: 'Overview' },
-  { href: '/workspace', label: 'Dashboard' },
-  { href: '/application', label: 'Application & KYC' },
-  { href: '/staff', label: 'Staff' },
-  { href: '/offers', label: 'Offers' },
-  { href: '/login', label: 'Sign In' },
+  { href: '/vendor', label: 'Overview' },
+  { href: '/vendor/workspace', label: 'Dashboard' },
+  { href: '/vendor/application', label: 'Application & KYC' },
+  { href: '/vendor/staff', label: 'Staff' },
+  { href: '/vendor/offers', label: 'Offers' },
+  { href: '/vendor/login', label: 'Sign In' },
 ];
 
 export async function getVendorAccessToken(): Promise<string | null> {

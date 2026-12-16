@@ -34,6 +34,13 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Remove swcWasm to avoid compatibility issues
+  experimental: {
+    swcPlugins: [],
+  },
+  images: {
+    unoptimized: true,
+  },
 };
 
 export default nextConfig;

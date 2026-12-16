@@ -46,7 +46,7 @@ export function VendorReviewActionsClient({
     setSuccess(null);
     setLoading(true);
     try {
-      const res = await fetch(`/api/vendors/kyc/${encodeURIComponent(documentId)}/decision`, {
+      const res = await fetch(`/admin/api/vendors/kyc/${encodeURIComponent(documentId)}/decision`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -80,7 +80,7 @@ export function VendorReviewActionsClient({
     setLoading(true);
     try {
       const res = await fetch(
-        `/api/vendors/applications/${encodeURIComponent(applicationId)}/decision`,
+        `/admin/api/vendors/applications/${encodeURIComponent(applicationId)}/decision`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -187,7 +187,7 @@ export function VendorReviewActionsClient({
                 {doc.uploadStatus === 'UPLOADED' ? (
                   <Button asChild variant="secondary">
                     <a
-                      href={`/api/vendors/kyc/${encodeURIComponent(doc.id)}/content`}
+                      href={`/admin/api/vendors/kyc/${encodeURIComponent(doc.id)}/content`}
                       target="_blank"
                       rel="noreferrer"
                       style={{ textDecoration: 'none' }}

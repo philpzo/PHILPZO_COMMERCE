@@ -12,7 +12,7 @@ export default async function VendorOffersPage() {
           state="permission-denied"
           title="Vendor Authentication Required"
           description="Sign in to manage vendor offers."
-          actionHref="/login"
+          actionHref="/vendor/login"
           actionLabel="Vendor Sign In"
         />
       </BrandShell>
@@ -41,7 +41,7 @@ export default async function VendorOffersPage() {
             state="permission-denied"
             title="Access Denied"
             description={offersJson?.error?.message ?? 'Vendor offer permissions required.'}
-            actionHref="/login"
+            actionHref="/vendor/login"
             actionLabel="Vendor Sign In"
           />
         </BrandShell>

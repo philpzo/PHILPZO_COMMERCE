@@ -21,7 +21,7 @@ export default function VendorPortalHomePage() {
           state="empty"
           title="PHILPZO Seller Operations Portal"
           description="Submit business onboarding applications and private KYC documents, manage scoped vendor team members, and list INR offers against approved master catalog variants. Inventory reservations, checkout, and settlements activate in Phases 5–8."
-          actionHref="/workspace"
+          actionHref="/vendor/workspace"
           actionLabel="Open Seller Dashboard"
         />
 
@@ -36,19 +36,19 @@ export default function VendorPortalHomePage() {
             {
               title: 'Onboarding & Private KYC',
               desc: 'Draft business details, upload PDF/JPEG/PNG/WebP compliance files to private storage, and track moderation.',
-              href: '/application',
+              href: '/vendor/application',
               cta: 'Manage Application',
             },
             {
               title: 'Team & Scoped RBAC',
               desc: 'Invite vendor administrators, catalog managers, offer managers, or read-only staff with strict revocation.',
-              href: '/staff',
+              href: '/vendor/staff',
               cta: 'Manage Staff',
             },
             {
               title: 'Catalog Offers (INR)',
               desc: 'Attach vendor INR offers to approved master product variants after merchant KYC approval.',
-              href: '/offers',
+              href: '/vendor/offers',
               cta: 'Manage Offers',
             },
           ].map((card) => (

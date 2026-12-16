@@ -13,7 +13,7 @@ export default async function VendorApplicationPage() {
           state="permission-denied"
           title="Vendor Authentication Required"
           description="Sign in to create or inspect your vendor onboarding application."
-          actionHref="/login"
+          actionHref="/vendor/login"
           actionLabel="Vendor Sign In"
         />
       </BrandShell>
@@ -44,7 +44,7 @@ export default async function VendorApplicationPage() {
             description={
               appJson?.error?.message ?? dashJson?.error?.message ?? 'Vendor session required.'
             }
-            actionHref="/login"
+            actionHref="/vendor/login"
             actionLabel="Vendor Sign In"
           />
         </BrandShell>

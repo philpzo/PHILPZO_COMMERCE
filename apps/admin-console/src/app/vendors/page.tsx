@@ -47,7 +47,7 @@ export default async function AdminVendorsQueuePage(props: {
           state="permission-denied"
           title="Admin Authentication Required"
           description="Sign in and verify Admin MFA to review vendor KYC applications."
-          actionHref="/login"
+          actionHref="/admin/login"
           actionLabel="Admin Sign In"
         />
       </BrandShell>
@@ -83,7 +83,7 @@ export default async function AdminVendorsQueuePage(props: {
             state="permission-denied"
             title="MFA or Moderator Permission Required"
             description={appsJson?.error?.message ?? 'Cannot access vendor moderation queue.'}
-            actionHref="/mfa"
+            actionHref="/admin/mfa"
             actionLabel="Verify Admin MFA"
           />
         </BrandShell>
@@ -106,7 +106,7 @@ export default async function AdminVendorsQueuePage(props: {
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
               {APP_STATUSES.map((st) => (
                 <Button key={st} asChild variant={st === activeStatus ? 'primary' : 'secondary'}>
-                  <a href={`/vendors?status=${st}`} style={{ textDecoration: 'none' }}>
+                  <a href={`/admin/vendors?status=${st}`} style={{ textDecoration: 'none' }}>
                     {st}
                   </a>
                 </Button>
@@ -150,7 +150,7 @@ export default async function AdminVendorsQueuePage(props: {
                   </div>
                   <Button asChild>
                     <a
-                      href={`/vendors/${encodeURIComponent(app.id)}`}
+                      href={`/admin/vendors/${encodeURIComponent(app.id)}`}
                       style={{ textDecoration: 'none' }}
                     >
                       Inspect KYC &amp; Decide

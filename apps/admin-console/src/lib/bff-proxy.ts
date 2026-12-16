@@ -5,13 +5,13 @@ export const ADMIN_API_BASE =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:4000/api/v1';
 
 export const ADMIN_NAV_LINKS = [
-  { href: '/', label: 'Overview' },
-  { href: '/login', label: 'Admin Sign In' },
-  { href: '/mfa', label: 'MFA Verification' },
-  { href: '/catalog', label: 'Catalog Moderation' },
-  { href: '/vendors', label: 'Vendor KYC' },
-  { href: '/offers', label: 'Offer Moderation' },
-  { href: '/audit-logs', label: 'Audit Logs' },
+  { href: '/admin', label: 'Overview' },
+  { href: '/admin/login', label: 'Admin Sign In' },
+  { href: '/admin/mfa', label: 'MFA Verification' },
+  { href: '/admin/catalog', label: 'Catalog Moderation' },
+  { href: '/admin/vendors', label: 'Vendor KYC' },
+  { href: '/admin/offers', label: 'Offer Moderation' },
+  { href: '/admin/audit-logs', label: 'Audit Logs' },
 ];
 
 export async function getAdminAccessToken(): Promise<string | null> {

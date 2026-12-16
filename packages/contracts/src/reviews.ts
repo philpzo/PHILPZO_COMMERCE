@@ -6,8 +6,8 @@ export const ReviewStatusSchema = z.enum(REVIEW_STATUSES);
 export type ReviewStatus = z.infer<typeof ReviewStatusSchema>;
 
 export const REVIEW_RATINGS = [1, 2, 3, 4, 5] as const;
-export const ReviewRatingSchema = z.enum(REVIEW_RATINGS);
-export type ReviewRating = z.infer<typeof ReviewRatingSchema>;
+export const ReviewRatingSchema = z.number().int().min(1).max(5);
+export type ReviewRating = 1 | 2 | 3 | 4 | 5;
 
 export const CreateReviewSchema = z.object({
   orderItemId: z.string().uuid(),
@@ -73,7 +73,7 @@ export const GetReviewsSchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(20),
   sort: z.enum(['newest', 'oldest', 'highest_rated', 'lowest_rated', 'most_helpful']).default('newest'),
 });
-export type GetReviewsDto = z.infer<typeof GetReviewsDto>;
+export type GetReviewsDto = z.infer<typeof GetReviewsSchema>;
 
 export const GetQuestionsSchema = z.object({
   productId: z.string().uuid().optional(),
@@ -81,7 +81,7 @@ export const GetQuestionsSchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
-export type GetQuestionsDto = z.infer<typeof GetQuestionsDto>;
+export type GetQuestionsDto = z.infer<typeof GetQuestionsSchema>;
 
 // Response types
 export interface ReviewDto {

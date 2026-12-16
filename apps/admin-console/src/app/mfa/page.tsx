@@ -17,7 +17,7 @@ export default function AdminMfaPage() {
     setError(null);
     setLoading(true);
     try {
-      const res = await fetch('/api/session/mfa', {
+      const res = await fetch('/admin/api/session/mfa', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'enrol' }),
@@ -40,7 +40,7 @@ export default function AdminMfaPage() {
     setError(null);
     setLoading(true);
     try {
-      const res = await fetch('/api/session/mfa', {
+      const res = await fetch('/admin/api/session/mfa', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'verify', code }),
@@ -50,7 +50,7 @@ export default function AdminMfaPage() {
         setError(json?.error?.message ?? 'Invalid TOTP code.');
         return;
       }
-      window.location.href = '/audit-logs';
+      window.location.href = '/admin/audit-logs';
     } catch {
       setError('Unable to verify MFA code.');
     } finally {
@@ -63,8 +63,8 @@ export default function AdminMfaPage() {
       portalTitle="Admin MFA Verification"
       realmLabel="admin"
       navLinks={[
-        { href: '/', label: 'Overview' },
-        { href: '/audit-logs', label: 'Audit Logs' },
+        { href: '/admin', label: 'Overview' },
+        { href: '/admin/audit-logs', label: 'Audit Logs' },
       ]}
     >
       <div style={{ maxWidth: '520px', margin: '0 auto', display: 'grid', gap: '1rem' }}>

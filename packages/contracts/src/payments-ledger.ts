@@ -50,30 +50,6 @@ export const WEBHOOK_EVENT_TYPES = [
 export const WebhookEventTypeSchema = z.enum(WEBHOOK_EVENT_TYPES);
 export type WebhookEventType = z.infer<typeof WebhookEventTypeSchema>;
 
-export const LEDGER_ACCOUNT_TYPES = ['ASSET', 'LIABILITY', 'EQUITY', 'REVENUE', 'EXPENSE'] as const;
-export const LedgerAccountTypeSchema = z.enum(LEDGER_ACCOUNT_TYPES);
-export type LedgerAccountType = z.infer<typeof LedgerAccountTypeSchema>;
-
-export const SETTLEMENT_STATUSES = ['PENDING', 'PROCESSING', 'COMPLETED', 'FAILED', 'REVERSED'] as const;
-export const SettlementStatusSchema = z.enum(SETTLEMENT_STATUSES);
-export type SettlementStatus = z.infer<typeof SettlementStatusSchema>;
-
-export const REFUND_STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'PROCESSING', 'COMPLETED', 'FAILED'] as const;
-export const RefundStatusSchema = z.enum(REFUND_STATUSES);
-export type RefundStatus = z.infer<typeof RefundStatusSchema>;
-
-export const WEBHOOK_EVENT_TYPES = [
-  'PAYMENT_AUTHORIZED',
-  'PAYMENT_CAPTURED',
-  'PAYMENT_FAILED',
-  'REFUND_PROCESSED',
-  'REFUND_FAILED',
-  'SETTLEMENT_COMPLETED',
-  'SETTLEMENT_FAILED',
-] as const;
-export const WebhookEventTypeSchema = z.enum(WEBHOOK_EVENT_TYPES);
-export type WebhookEventType = z.infer<typeof WebhookEventTypeSchema>;
-
 // Payment Gateway schemas
 export const CreatePaymentGatewaySchema = z.object({
   name: z.string().trim().min(2).max(64).regex(/^[a-z_]+$/),
@@ -121,7 +97,7 @@ export const RefundPaymentSchema = z.object({
   amountPaise: PaiseSchema.refine((n) => n > 0, 'Refund amount must be positive'),
   reason: z.string().trim().min(5).max(500).optional(),
 });
-export type RefundPaymentDto = z.infer<typeof RefundPaymentDto>;
+export type RefundPaymentDto = z.infer<typeof RefundPaymentSchema>;
 
 // Webhook schemas
 export const WebhookInboxSchema = z.object({
@@ -148,7 +124,7 @@ export const WebhookInboxSchema = z.object({
   retryCount: z.number().int().default(0),
   receivedAt: z.string().datetime(),
 });
-export type WebhookInboxDto = z.infer<typeof WebhookInboxDto>;
+export type WebhookInboxDto = z.infer<typeof WebhookInboxSchema>;
 
 // Refund schemas
 export const CreateRefundSchema = z.object({
@@ -165,13 +141,13 @@ export type CreateRefundDto = z.infer<typeof CreateRefundSchema>;
 export const ApproveRefundSchema = z.object({
   refundId: z.string().uuid(),
 });
-export type ApproveRefundDto = z.infer<typeof ApproveRefundDto>;
+export type ApproveRefundDto = z.infer<typeof ApproveRefundSchema>;
 
 export const RejectRefundSchema = z.object({
   refundId: z.string().uuid(),
   reason: z.string().trim().min(5).max(500),
 });
-export type RejectRefundDto = z.infer<typeof RejectRefundDto>;
+export type RejectRefundDto = z.infer<typeof RejectRefundSchema>;
 
 // Ledger schemas
 export const CreateLedgerAccountSchema = z.object({
@@ -345,7 +321,7 @@ export interface PaymentGatewayDto {
   updatedAt: string;
 }
 
-export interface WebhookInboxDto {
+export interface WebhookInboxResponseDto {
   id: string;
   gatewayId: string;
   eventType: string;

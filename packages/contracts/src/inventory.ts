@@ -131,30 +131,6 @@ export const ReceiveTransferSchema = z.object({
 });
 export type ReceiveTransferDto = z.infer<typeof ReceiveTransferSchema>;
 
-export const AdjustStockSchema = z.object({
-  locationId: z.string().uuid(),
-  locationType: z.enum(['STORE', 'WAREHOUSE']),
-  variantId: z.string().uuid(),
-  quantity: z.number().int(),
-  movementType: z.enum([
-    'RECEIVING',
-    'PUT_AWAY',
-    'PICK',
-    'PACK',
-    'TRANSFER_OUT',
-    'TRANSFER_IN',
-    'ADJUSTMENT',
-    'DAMAGE',
-    'RETURN',
-    'CYCLE_COUNT',
-  ]),
-  referenceType: z.string().optional(),
-  referenceId: z.string().uuid().optional(),
-  batchNumber: z.string().optional(),
-  expiryDate: z.string().datetime().optional(),
-  reason: z.string().trim().max(500).optional(),
-});
-
 export const InventoryQuerySchema = z.object({
   locationId: z.string().uuid().optional(),
   locationType: z.enum(['STORE', 'WAREHOUSE']).optional(),
@@ -164,73 +140,6 @@ export const InventoryQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
 export type InventoryQueryDto = z.infer<typeof InventoryQuerySchema>;
-
-export interface InventoryBalanceDto {
-  id: string;
-  locationId: string;
-  locationType: 'STORE' | 'WAREHOUSE';
-  locationName: string;
-  variantId: string;
-  variantSku: string;
-  variantTitle: string;
-  onHand: number;
-  reserved: number;
-  available: number;
-  safetyStock: number;
-  damaged: number;
-  inTransit: number;
-  lowStock: boolean;
-  lastMovementAt: string | null;
-}
-
-export interface InventoryMovementDto {
-  id: string;
-  balanceId: string;
-  movementType: string;
-  quantity: number;
-  referenceType: string | null;
-  referenceId: string | null;
-  batchNumber: string | null;
-  expiryDate: string | null;
-  reason: string | null;
-  performedBy: string | null;
-  createdAt: string;
-}
-
-export interface ReservationDto {
-  id: string;
-  balanceId: string;
-  orderId: string | null;
-  orderItemId: string | null;
-  quantity: number;
-  status: ReservationStatus;
-  expiresAt: string;
-  confirmedAt: string | null;
-  releasedAt: string | null;
-  createdAt: string;
-}
-
-export interface StockTransferDto {
-  id: string;
-  fromLocationId: string;
-  fromLocationType: 'STORE' | 'WAREHOUSE';
-  toLocationId: string;
-  toLocationType: 'STORE' | 'WAREHOUSE';
-  status: TransferStatus;
-  items: Array<{
-    variantId: string;
-    variantSku: string;
-    variantTitle: string;
-    quantity: number;
-    receivedQuantity: number;
-  }>;
-  requestedBy: string | null;
-  receivedBy: string | null;
-  requestedAt: string;
-  shippedAt: string | null;
-  receivedAt: string | null;
-  createdAt: string;
-}
 
 export interface InventoryBalanceDto {
   id: string;

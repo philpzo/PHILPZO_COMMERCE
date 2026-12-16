@@ -8,9 +8,9 @@ export default function OperationsHomePage() {
       realmLabel="operations"
       subtitle="Location-scoped pick, pack, receiving, and transfer workflows"
       navLinks={[
-        { href: '/', label: 'Overview' },
-        { href: '/login', label: 'Staff Sign In' },
-        { href: '/location', label: 'Location Context' },
+        { href: '/operations', label: 'Overview' },
+        { href: '/operations/login', label: 'Staff Sign In' },
+        { href: '/operations/location', label: 'Location Context' },
       ]}
     >
       <div style={{ display: 'grid', gap: '1.25rem' }}>
@@ -22,7 +22,7 @@ export default function OperationsHomePage() {
           state="empty"
           title="Operations Portal Foundation Ready"
           description="Receiving, transfers, cycle counts, and store pick/pack workflows activate in Phases 5 and 10. Staff authentication activates in Phase 2."
-          actionHref="/login"
+          actionHref="/operations/login"
           actionLabel="Operations Sign In"
         />
       </div>

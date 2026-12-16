@@ -128,8 +128,8 @@ export function VendorApplicationClient({
 
       const res = await fetch(
         appId
-          ? `/api/vendor/applications/${encodeURIComponent(appId)}`
-          : '/api/vendor/applications',
+          ? `/vendor/api/vendor/applications/${encodeURIComponent(appId)}`
+          : '/vendor/api/vendor/applications',
         {
           method: appId ? 'PATCH' : 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -168,7 +168,7 @@ export function VendorApplicationClient({
     setLoading(true);
     try {
       const presignRes = await fetch(
-        `/api/vendor/applications/${encodeURIComponent(appId)}/kyc/presign`,
+        `/vendor/api/vendor/applications/${encodeURIComponent(appId)}/kyc/presign`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -188,7 +188,7 @@ export function VendorApplicationClient({
 
       const fileBytes = await selectedFile.arrayBuffer();
       const uploadRes = await fetch(
-        `/api/vendor/kyc/${encodeURIComponent(presignJson.data.documentId)}/upload`,
+        `/vendor/api/vendor/kyc/${encodeURIComponent(presignJson.data.documentId)}/upload`,
         {
           method: 'PUT',
           headers: { 'Content-Type': 'application/octet-stream' },
@@ -216,7 +216,7 @@ export function VendorApplicationClient({
     setSuccess(null);
     setLoading(true);
     try {
-      const res = await fetch(`/api/vendor/applications/${encodeURIComponent(appId)}/submit`, {
+      const res = await fetch(`/vendor/api/vendor/applications/${encodeURIComponent(appId)}/submit`, {
         method: 'POST',
       });
       const json = await res.json();
@@ -545,7 +545,7 @@ export function VendorApplicationClient({
                   {doc.uploadStatus === 'UPLOADED' ? (
                     <Button asChild variant="secondary">
                       <a
-                        href={`/api/vendor/kyc/${encodeURIComponent(doc.id)}/content`}
+                        href={`/vendor/api/vendor/kyc/${encodeURIComponent(doc.id)}/content`}
                         target="_blank"
                         rel="noreferrer"
                         style={{ textDecoration: 'none' }}

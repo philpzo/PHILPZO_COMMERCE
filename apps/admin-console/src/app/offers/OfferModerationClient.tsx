@@ -35,7 +35,7 @@ export function OfferModerationClient({ offers }: { offers: AdminOfferRow[] }) {
     setSuccess(null);
     setLoadingId(offerId);
     try {
-      const res = await fetch(`/api/offers/${encodeURIComponent(offerId)}/decision`, {
+      const res = await fetch(`/admin/api/offers/${encodeURIComponent(offerId)}/decision`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

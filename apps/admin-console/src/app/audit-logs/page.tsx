@@ -16,7 +16,7 @@ export default async function AdminAuditLogsPage() {
           state="permission-denied"
           title="Admin Authentication Required"
           description="Sign in and verify MFA to inspect append-only audit logs."
-          actionHref="/login"
+          actionHref="/admin/login"
           actionLabel="Admin Sign In"
         />
       </BrandShell>
@@ -37,7 +37,7 @@ export default async function AdminAuditLogsPage() {
             state="permission-denied"
             title={res.status === 403 ? 'MFA or Permission Required' : 'Access Denied'}
             description={json?.error?.message ?? 'Cannot inspect audit logs.'}
-            actionHref="/mfa"
+            actionHref="/admin/mfa"
             actionLabel="Verify Admin MFA"
           />
         </BrandShell>

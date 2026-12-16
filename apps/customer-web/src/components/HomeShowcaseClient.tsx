@@ -1446,13 +1446,7 @@ export function HomeShowcaseClient({
                   View all categories →
                 </Link>
               </div>
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
-                  gap: '0.85rem',
-                }}
-              >
+              <div className="store-category-grid">
                 {categories.map((cat) => {
                   const isQuickCat = [
                     'groceries-fresh',
@@ -1818,13 +1812,7 @@ export function HomeShowcaseClient({
                 </div>
 
                 {filteredQuick.length > 0 ? (
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fill, minmax(225px, 1fr))',
-                      gap: '1rem',
-                    }}
-                  >
+                  <div className="store-product-grid">
                     {filteredQuick.map((p) => (
                       <ProductCard key={p.id} product={p} />
                     ))}
@@ -1910,13 +1898,7 @@ export function HomeShowcaseClient({
                 </div>
 
                 {filteredMarket.length > 0 ? (
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fill, minmax(235px, 1fr))',
-                      gap: '1rem',
-                    }}
-                  >
+                  <div className="store-product-grid">
                     {filteredMarket.map((p) => (
                       <ProductCard key={p.id} product={p} />
                     ))}
@@ -1982,13 +1964,7 @@ export function HomeShowcaseClient({
                     Continue exploring →
                   </Link>
                 </div>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(225px, 1fr))',
-                    gap: '1rem',
-                  }}
-                >
+                <div className="store-product-grid">
                   {recentProducts.map((p) => (
                     <ProductCard key={`recent-${p.id}`} product={p} />
                   ))}

@@ -46,7 +46,7 @@ export default async function VendorWorkspacePage() {
           state="permission-denied"
           title="Vendor Authentication Required"
           description="Sign in with a vendor-realm account to access your isolated seller workspace."
-          actionHref="/login"
+          actionHref="/vendor/login"
           actionLabel="Vendor Sign In"
         />
       </BrandShell>
@@ -67,7 +67,7 @@ export default async function VendorWorkspacePage() {
             state="permission-denied"
             title="Vendor Workspace Access Denied"
             description={json?.error?.message ?? 'Valid vendor-realm membership required.'}
-            actionHref="/login"
+            actionHref="/vendor/login"
             actionLabel="Vendor Sign In"
           />
         </BrandShell>
@@ -167,17 +167,17 @@ export default async function VendorWorkspacePage() {
 
             <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
               <Button asChild>
-                <a href="/application" style={{ textDecoration: 'none' }}>
+                <a href="/vendor/application" style={{ textDecoration: 'none' }}>
                   {d.application ? 'View Onboarding & KYC' : 'Start Onboarding Application'}
                 </a>
               </Button>
               <Button asChild variant="secondary">
-                <a href="/staff" style={{ textDecoration: 'none' }}>
+                <a href="/vendor/staff" style={{ textDecoration: 'none' }}>
                   Staff Memberships
                 </a>
               </Button>
               <Button asChild variant="secondary">
-                <a href="/offers" style={{ textDecoration: 'none' }}>
+                <a href="/vendor/offers" style={{ textDecoration: 'none' }}>
                   Vendor Offers
                 </a>
               </Button>

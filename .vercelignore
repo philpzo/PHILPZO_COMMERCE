@@ -1,0 +1,12 @@
+node_modules
+.next
+dist
+build
+apps/customer-mobile
+apps/delivery-mobile
+docs
+infra
+logs
+.git
+.env
+.env.*

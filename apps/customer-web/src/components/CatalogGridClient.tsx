@@ -570,13 +570,7 @@ export function CatalogGridClient({
             </div>
 
             {viewMode === 'grid' ? (
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))',
-                  gap: '1rem',
-                }}
-              >
+              <div className="store-product-grid">
                 {visibleProducts.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}

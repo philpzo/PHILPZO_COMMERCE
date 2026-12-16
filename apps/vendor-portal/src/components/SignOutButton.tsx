@@ -11,7 +11,7 @@ export function SignOutButton() {
   async function handleSignOut() {
     setLoading(true);
     try {
-      await fetch('/api/session/logout', { method: 'POST' });
+      await fetch('/vendor/api/session/logout', { method: 'POST' });
     } finally {
       router.push('/login');
       router.refresh();

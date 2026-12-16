@@ -15,7 +15,7 @@ export default function OperationsLoginPage() {
     setError(null);
     setLoading(true);
     try {
-      const res = await fetch('/api/session/login', {
+      const res = await fetch('/operations/api/session/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier, password }),
@@ -25,7 +25,7 @@ export default function OperationsLoginPage() {
         setError(json?.error?.message ?? 'Operations sign in failed.');
         return;
       }
-      window.location.href = '/location';
+      window.location.href = '/operations/location';
     } catch {
       setError('Unable to reach operations authentication service.');
     } finally {
@@ -37,7 +37,7 @@ export default function OperationsLoginPage() {
     <BrandShell
       portalTitle="Operations Sign In"
       realmLabel="operations"
-      navLinks={[{ href: '/', label: 'Overview' }]}
+      navLinks={[{ href: '/operations', label: 'Overview' }]}
     >
       <div style={{ maxWidth: '460px', margin: '0 auto', display: 'grid', gap: '1rem' }}>
         {error ? (

@@ -53,7 +53,7 @@ export function VendorStaffClient({
     try {
       const payload: Record<string, unknown> = { email, fullName, roleKey };
       if (temporaryPassword.trim()) payload.temporaryPassword = temporaryPassword.trim();
-      const res = await fetch('/api/vendor/memberships', {
+      const res = await fetch('/vendor/api/vendor/memberships', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -77,7 +77,7 @@ export function VendorStaffClient({
     setSuccess(null);
     setLoading(true);
     try {
-      const res = await fetch(`/api/vendor/memberships/${encodeURIComponent(id)}`, {
+      const res = await fetch(`/vendor/api/vendor/memberships/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
@@ -101,7 +101,7 @@ export function VendorStaffClient({
     setSuccess(null);
     setLoading(true);
     try {
-      const res = await fetch(`/api/vendor/memberships/${encodeURIComponent(id)}`, {
+      const res = await fetch(`/vendor/api/vendor/memberships/${encodeURIComponent(id)}`, {
         method: 'DELETE',
       });
       const json = await res.json();

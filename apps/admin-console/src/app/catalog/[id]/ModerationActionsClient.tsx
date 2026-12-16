@@ -32,7 +32,7 @@ export function ModerationActionsClient({
 
     setLoading(true);
     try {
-      const res = await fetch(`/api/catalog/${encodeURIComponent(productId)}/decision`, {
+      const res = await fetch(`/admin/api/catalog/${encodeURIComponent(productId)}/decision`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

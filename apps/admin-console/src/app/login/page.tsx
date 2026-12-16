@@ -15,7 +15,7 @@ export default function AdminLoginPage() {
     setError(null);
     setLoading(true);
     try {
-      const res = await fetch('/api/session/login', {
+      const res = await fetch('/admin/api/session/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier, password }),
@@ -25,7 +25,7 @@ export default function AdminLoginPage() {
         setError(json?.error?.message ?? 'Admin sign in failed.');
         return;
       }
-      window.location.href = '/mfa';
+      window.location.href = '/admin/mfa';
     } catch {
       setError('Unable to reach admin authentication service.');
     } finally {
@@ -37,7 +37,7 @@ export default function AdminLoginPage() {
     <BrandShell
       portalTitle="Admin Sign In"
       realmLabel="admin"
-      navLinks={[{ href: '/', label: 'Overview' }]}
+      navLinks={[{ href: '/admin', label: 'Overview' }]}
     >
       <div style={{ maxWidth: '460px', margin: '0 auto', display: 'grid', gap: '1rem' }}>
         {error ? (

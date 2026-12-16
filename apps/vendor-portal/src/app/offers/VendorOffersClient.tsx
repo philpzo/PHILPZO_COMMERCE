@@ -65,7 +65,7 @@ export function VendorOffersClient({
     setLoading(true);
     try {
       const res = await fetch(
-        `/api/vendor/catalog-search?q=${encodeURIComponent(searchQuery.trim())}`,
+        `/vendor/api/vendor/catalog-search?q=${encodeURIComponent(searchQuery.trim())}`,
       );
       const json = await res.json();
       if (!res.ok) {
@@ -86,7 +86,7 @@ export function VendorOffersClient({
     setSelectedVariantId('');
     setLoading(true);
     try {
-      const res = await fetch(`/api/vendor/catalog-search?slug=${encodeURIComponent(p.slug)}`);
+      const res = await fetch(`/vendor/api/vendor/catalog-search?slug=${encodeURIComponent(p.slug)}`);
       const json = await res.json();
       const loadedVariants = (json.data?.variants ?? []) as CatalogVariantOption[];
       setVariants(loadedVariants);
@@ -118,7 +118,7 @@ export function VendorOffersClient({
     setSuccess(null);
     setLoading(true);
     try {
-      const res = await fetch('/api/vendor/offers', {
+      const res = await fetch('/vendor/api/vendor/offers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -149,7 +149,7 @@ export function VendorOffersClient({
     setSuccess(null);
     setLoading(true);
     try {
-      const res = await fetch(`/api/vendor/offers/${encodeURIComponent(offerId)}/submit`, {
+      const res = await fetch(`/vendor/api/vendor/offers/${encodeURIComponent(offerId)}/submit`, {
         method: 'POST',
       });
       const json = await res.json();
@@ -170,7 +170,7 @@ export function VendorOffersClient({
     setError(null);
     setLoading(true);
     try {
-      const res = await fetch(`/api/vendor/offers/${encodeURIComponent(offer.id)}`, {
+      const res = await fetch(`/vendor/api/vendor/offers/${encodeURIComponent(offer.id)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: offer.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE' }),
@@ -199,7 +199,7 @@ export function VendorOffersClient({
           state="permission-denied"
           title={`Vendor Status ${vendorStatus} — Offers Locked`}
           description="Only APPROVED vendors with APPROVED internal KYC can create or publish offers against master catalog variants."
-          actionHref="/application"
+          actionHref="/vendor/application"
           actionLabel="Complete Onboarding & KYC"
         />
       ) : !canWrite ? (

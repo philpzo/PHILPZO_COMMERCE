@@ -654,13 +654,13 @@ export function StorefrontChrome({
 
           <div style={{ display: 'grid', gap: '0.4rem', alignContent: 'start' }}>
             <strong style={{ color: PHILPZO_COLORS.antiqueGold }}>Ecosystem Portals</strong>
-            <a href="http://localhost:3001" style={{ textDecoration: 'none' }}>
+            <a href="/vendor" style={{ textDecoration: 'none' }}>
               Seller &amp; Vendor Portal
             </a>
-            <a href="http://localhost:3002" style={{ textDecoration: 'none' }}>
+            <a href="/admin" style={{ textDecoration: 'none' }}>
               Marketplace Admin Console
             </a>
-            <a href="http://localhost:3003" style={{ textDecoration: 'none' }}>
+            <a href="/operations" style={{ textDecoration: 'none' }}>
               Dark-Store Operations Portal
             </a>
           </div>

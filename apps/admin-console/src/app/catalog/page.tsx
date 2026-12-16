@@ -40,7 +40,7 @@ export default async function AdminCatalogQueuePage(props: {
           state="permission-denied"
           title="Admin Authentication Required"
           description="Sign in and verify Admin MFA to review catalog submissions."
-          actionHref="/login"
+          actionHref="/admin/login"
           actionLabel="Admin Sign In"
         />
       </BrandShell>
@@ -67,7 +67,7 @@ export default async function AdminCatalogQueuePage(props: {
             state="permission-denied"
             title={res.status === 403 ? 'MFA or Moderator Permission Required' : 'Access Denied'}
             description={json.error?.message ?? 'Cannot access moderation queue.'}
-            actionHref="/mfa"
+            actionHref="/admin/mfa"
             actionLabel="Verify Admin MFA"
           />
         </BrandShell>
@@ -91,7 +91,7 @@ export default async function AdminCatalogQueuePage(props: {
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
             {STATUSES.map((st) => (
               <Button key={st} asChild variant={st === activeStatus ? 'primary' : 'secondary'}>
-                <a href={`/catalog?status=${st}`} style={{ textDecoration: 'none' }}>
+                <a href={`/admin/catalog?status=${st}`} style={{ textDecoration: 'none' }}>
                   {st}
                 </a>
               </Button>
@@ -138,7 +138,7 @@ export default async function AdminCatalogQueuePage(props: {
                     </span>
                   </div>
                   <Button asChild variant="primary">
-                    <a href={`/catalog/${item.id}`} style={{ textDecoration: 'none' }}>
+                    <a href={`/admin/catalog/${item.id}`} style={{ textDecoration: 'none' }}>
                       Inspect &amp; Moderate
                     </a>
                   </Button>

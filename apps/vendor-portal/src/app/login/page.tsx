@@ -15,7 +15,7 @@ export default function VendorLoginPage() {
     setError(null);
     setLoading(true);
     try {
-      const res = await fetch('/api/session/login', {
+      const res = await fetch('/vendor/api/session/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier, password }),
@@ -25,7 +25,7 @@ export default function VendorLoginPage() {
         setError(json?.error?.message ?? 'Vendor sign in failed.');
         return;
       }
-      window.location.href = '/workspace';
+      window.location.href = '/vendor/workspace';
     } catch {
       setError('Unable to reach vendor authentication service.');
     } finally {
@@ -37,7 +37,7 @@ export default function VendorLoginPage() {
     <BrandShell
       portalTitle="Vendor Sign In"
       realmLabel="vendor"
-      navLinks={[{ href: '/', label: 'Overview' }]}
+      navLinks={[{ href: '/vendor', label: 'Overview' }]}
     >
       <div style={{ maxWidth: '460px', margin: '0 auto', display: 'grid', gap: '1rem' }}>
         {error ? (

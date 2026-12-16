@@ -12,7 +12,7 @@ export default async function VendorStaffPage() {
           state="permission-denied"
           title="Vendor Authentication Required"
           description="Sign in to view or manage vendor team members."
-          actionHref="/login"
+          actionHref="/vendor/login"
           actionLabel="Vendor Sign In"
         />
       </BrandShell>
@@ -46,7 +46,7 @@ export default async function VendorStaffPage() {
             state="permission-denied"
             title="Access Denied"
             description={staffJson?.error?.message ?? 'Scoped vendor membership required.'}
-            actionHref="/login"
+            actionHref="/vendor/login"
             actionLabel="Vendor Sign In"
           />
         </BrandShell>

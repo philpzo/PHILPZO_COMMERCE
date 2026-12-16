@@ -28,7 +28,7 @@ export default async function AdminOfferModerationPage(props: {
           state="permission-denied"
           title="Admin Authentication Required"
           description="Sign in and verify Admin MFA to moderate vendor offers."
-          actionHref="/login"
+          actionHref="/admin/login"
           actionLabel="Admin Sign In"
         />
       </BrandShell>
@@ -49,7 +49,7 @@ export default async function AdminOfferModerationPage(props: {
             state="permission-denied"
             title="MFA or Moderator Permission Required"
             description={json?.error?.message ?? 'Cannot access offer moderation queue.'}
-            actionHref="/mfa"
+            actionHref="/admin/mfa"
             actionLabel="Verify Admin MFA"
           />
         </BrandShell>
@@ -67,7 +67,7 @@ export default async function AdminOfferModerationPage(props: {
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
             {OFFER_STATUSES.map((st) => (
               <Button key={st} asChild variant={st === activeStatus ? 'primary' : 'secondary'}>
-                <a href={`/offers?status=${st}`} style={{ textDecoration: 'none' }}>
+                <a href={`/admin/offers?status=${st}`} style={{ textDecoration: 'none' }}>
                   {st}
                 </a>
               </Button>

@@ -19,7 +19,7 @@ export default function AdminConsoleHomePage() {
           state="empty"
           title="Admin Governance & Moderation Console"
           description="Verify Admin MFA to review catalog submissions, vendor onboarding & private KYC documents, vendor lifecycle suspensions, vendor INR offers, and append-only audit logs."
-          actionHref="/login"
+          actionHref="/admin/login"
           actionLabel="Admin Sign In"
         />
       </div>
