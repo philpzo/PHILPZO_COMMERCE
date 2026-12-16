@@ -18,6 +18,10 @@ import { ShipmentEventService } from './shipment-event.service';
 import { NdrService } from './ndr.service';
 import { ShipmentService } from './shipment.service';
 import { AuditService } from '../audit/audit.service';
+import { schema } from '@philpzo/database';
+import { eq } from 'drizzle-orm';
+import { DRIZZLE_DB } from '../../infra/database.module';
+import type { PhilpzoDatabase } from '@philpzo/database';
 
 @ApiTags('Shipping - Courier Webhooks')
 @Controller('shipping/webhooks')
@@ -28,6 +32,7 @@ export class CourierWebhookController {
     @Inject(NdrService) private readonly ndrService: NdrService,
     @Inject(ShipmentService) private readonly shipmentService: ShipmentService,
     @Inject(AuditService) private readonly auditService: AuditService,
+    @Inject(DRIZZLE_DB) private readonly db: PhilpzoDatabase,
   ) {}
 
   @Post('delhivery')
@@ -208,8 +213,3 @@ export class CourierWebhookController {
     return secrets[courierType] || null;
   }
 }
-
-// Need to import schema
-import { schema } from '@philpzo/database';
-import { eq } from 'drizzle-orm';
-import { DRIZZLE_DB } from '../../infra/database.module';

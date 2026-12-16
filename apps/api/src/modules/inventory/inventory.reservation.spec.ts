@@ -214,6 +214,9 @@ describe('InventoryReservationService', () => {
           }),
         }),
       }),
+      insert: vi.fn().mockReturnValue({
+        values: vi.fn().mockResolvedValue(undefined),
+      }),
       transaction: vi.fn((cb) => cb({
         select: vi.fn().mockReturnValue({
           from: vi.fn().mockReturnValue({
@@ -234,7 +237,7 @@ describe('InventoryReservationService', () => {
         insert: vi.fn().mockReturnValue({
           values: vi.fn().mockResolvedValue(undefined),
         }),
-      }),
+      })),
     } as never;
 
     const mockAudit = { record: vi.fn().mockResolvedValue(undefined) } as never;
@@ -307,6 +310,9 @@ describe('InventoryReservationService', () => {
           }),
         }),
       }),
+      insert: vi.fn().mockReturnValue({
+        values: vi.fn().mockResolvedValue(undefined),
+      }),
       transaction: vi.fn((cb) => cb({
         select: vi.fn().mockReturnValue({
           from: vi.fn().mockReturnValue({
@@ -327,7 +333,7 @@ describe('InventoryReservationService', () => {
         insert: vi.fn().mockReturnValue({
           values: vi.fn().mockResolvedValue(undefined),
         }),
-      }),
+      })),
     } as never;
 
     const mockAudit = { record: vi.fn().mockResolvedValue(undefined) } as never;

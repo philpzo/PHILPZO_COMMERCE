@@ -1,0 +1,12 @@
+# Cloudflare Pages Config for Vendor Portal
+name = "philpzo-vendor-portal"
+compatibility_date = "2024-12-01"
+pages_build_output_dir = ".next"
+
+[env.production]
+NEXT_PUBLIC_API_BASE_URL = "https://api.philpzo.com/api/v1"
+NEXT_PUBLIC_APP_ENV = "production"
+
+[env.staging]
+NEXT_PUBLIC_API_BASE_URL = "https://api-staging.philpzo.com/api/v1"
+NEXT_PUBLIC_APP_ENV = "staging"

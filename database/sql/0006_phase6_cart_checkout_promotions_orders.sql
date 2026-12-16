@@ -77,8 +77,7 @@ DO $$ BEGIN
     'REJECTED',
     'RECEIVED',
     'INSPECTED',
-    'REFUNDED',
-    'REJECTED'
+    'REFUNDED'
   );
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 
@@ -267,7 +266,6 @@ CREATE TABLE IF NOT EXISTS orders (
   -- Shipping
   shipping_method TEXT,
   shipping_estimate_days INT,
-  shipping_address JSONB,
 
   -- Payment
   payment_intent_id UUID,

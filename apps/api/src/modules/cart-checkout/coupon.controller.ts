@@ -13,8 +13,10 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  ApplyCouponSchema,
   CreateCouponSchema,
   ValidateCouponSchema,
+  type ApplyCouponDto,
   type CreateCouponDto,
   type ValidateCouponDto,
 } from '@philpzo/contracts';
@@ -22,6 +24,7 @@ import { ZodValidationPipe } from '../../common/zod-validation.pipe';
 import { AuthGuard } from '../identity/guards/auth.guard';
 import { RealmGuard } from '../identity/guards/realm.guard';
 import { PolicyGuard } from '../identity/guards/policy.guard';
+import { RequirePermissions } from '../identity/guards/decorators';
 import { CouponService } from './coupon.service';
 import type { RequestWithPrincipal } from '../identity/identity.types';
 

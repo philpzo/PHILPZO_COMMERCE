@@ -21,4 +21,3 @@ DROP TYPE IF EXISTS vendor_order_status CASCADE;
 DROP TYPE IF EXISTS order_status CASCADE;
 DROP TYPE IF EXISTS checkout_session_status CASCADE;
 DROP TYPE IF EXISTS cart_status CASCADE;
-DROP TYPE IF EXISTS coupon_type CASCADE;

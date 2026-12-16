@@ -14,9 +14,9 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
-  ApplyCouponDto,
-  ConfirmCheckoutDto,
-  CreateCheckoutSessionDto,
+  ApplyCouponSchema,
+  ConfirmCheckoutSchema,
+  CreateCheckoutSessionSchema,
   type ApplyCouponDto,
   type ConfirmCheckoutDto,
   type CreateCheckoutSessionDto,
@@ -25,11 +25,11 @@ import { ZodValidationPipe } from '../../common/zod-validation.pipe';
 import { AuthGuard } from '../identity/guards/auth.guard';
 import { RealmGuard } from '../identity/guards/realm.guard';
 import { PolicyGuard } from '../identity/guards/policy.guard';
+import { RequirePermissions } from '../identity/guards/decorators';
 import { CheckoutService } from './checkout.service';
 import type { RequestWithPrincipal } from '../identity/identity.types';
-import { CheckoutService } from './checkout.service';
 
-function extractMeta(req: any) {
+function extractMeta(req: RequestWithPrincipal): { correlationId?: string; ipAddress?: string; userAgent?: string } {
   return {
     correlationId: req.correlationId,
     ipAddress: req.ip,
@@ -50,7 +50,7 @@ export class CheckoutController {
   @ApiOperation({ summary: 'Create a checkout session from cart' })
   createSession(
     @Body(new ZodValidationPipe(CreateCheckoutSessionSchema)) dto: CreateCheckoutSessionDto,
-    @Req() req: any,
+    @Req() req: RequestWithPrincipal,
   ) {
     return this.checkoutService.createCheckoutSession(req.principal!, dto, extractMeta(req));
   }
@@ -62,7 +62,7 @@ export class CheckoutController {
   applyCoupon(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body(new ZodValidationPipe(ApplyCouponSchema)) dto: ApplyCouponDto,
-    @Req() req: any,
+    @Req() req: RequestWithPrincipal,
   ) {
     return this.checkoutService.applyCoupon(req.principal!, { ...dto, checkoutSessionId: id }, extractMeta(req));
   }
@@ -74,7 +74,7 @@ export class CheckoutController {
   confirm(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body(new ZodValidationPipe(ConfirmCheckoutSchema)) dto: ConfirmCheckoutDto,
-    @Req() req: any,
+    @Req() req: RequestWithPrincipal,
   ) {
     return this.checkoutService.confirmCheckout(req.principal!, { ...dto, checkoutSessionId: id }, extractMeta(req));
   }
@@ -84,7 +84,7 @@ export class CheckoutController {
   @ApiOperation({ summary: 'Get checkout session details' })
   getSession(
     @Param('id', new ParseUUIDPipe()) id: string,
-    @Req() req: any,
+    @Req() req: RequestWithPrincipal,
   ) {
     // Implementation would fetch session details
     return { id, message: 'Not implemented yet' };

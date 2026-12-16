@@ -28,10 +28,11 @@ import { ZodValidationPipe } from '../../common/zod-validation.pipe';
 import { AuthGuard } from '../identity/guards/auth.guard';
 import { RealmGuard } from '../identity/guards/realm.guard';
 import { PolicyGuard } from '../identity/guards/policy.guard';
+import { RequirePermissions } from '../identity/guards/decorators';
 import { OrderService } from './order.service';
 import type { RequestWithPrincipal } from '../identity/identity.types';
 
-function extractMeta(req: any) {
+function extractMeta(req: RequestWithPrincipal): { correlationId?: string; ipAddress?: string; userAgent?: string } {
   return {
     correlationId: req.correlationId,
     ipAddress: req.ip,
@@ -44,14 +45,14 @@ function extractMeta(req: any) {
 @Controller('orders')
 @UseGuards(AuthGuard, RealmGuard, PolicyGuard)
 export class OrderController {
-  constructor(@Inject(OrderService) private readonly orderService: any) {}
+  constructor(@Inject(OrderService) private readonly orderService: OrderService) {}
 
   @Get()
   @RequirePermissions('me:read')
   @ApiOperation({ summary: 'Get user orders with pagination' })
   getOrders(
     @Query(new ZodValidationPipe(GetOrdersSchema)) query: GetOrdersDto,
-    @Req() req: any,
+    @Req() req: RequestWithPrincipal,
   ) {
     return this.orderService.getOrders(req.principal!, query);
   }
@@ -61,7 +62,7 @@ export class OrderController {
   @ApiOperation({ summary: 'Get order details' })
   getOrder(
     @Param('id', new ParseUUIDPipe()) id: string,
-    @Req() req: any,
+    @Req() req: RequestWithPrincipal,
   ) {
     return this.orderService.getOrder(id);
   }
@@ -73,7 +74,7 @@ export class OrderController {
   cancelOrder(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body(new ZodValidationPipe(CancelOrderSchema)) dto: CancelOrderDto,
-    @Req() req: any,
+    @Req() req: RequestWithPrincipal,
   ) {
     return this.orderService.cancelOrder(req.principal!, { ...dto, orderId: id }, extractMeta(req));
   }
@@ -84,7 +85,7 @@ export class OrderController {
   @ApiOperation({ summary: 'Request a return for an order item' })
   createReturn(
     @Body(new ZodValidationPipe(CreateReturnSchema)) dto: CreateReturnDto,
-    @Req() req: any,
+    @Req() req: RequestWithPrincipal,
   ) {
     return this.orderService.createReturn(req.principal!, dto, extractMeta(req));
   }
@@ -96,7 +97,7 @@ export class OrderController {
   approveReturn(
     @Param('returnId', new ParseUUIDPipe()) returnId: string,
     @Body(new ZodValidationPipe(ApproveReturnSchema)) dto: ApproveReturnDto,
-    @Req() req: any,
+    @Req() req: RequestWithPrincipal,
   ) {
     return this.orderService.approveReturn(req.principal!, { ...dto, returnId }, extractMeta(req));
   }

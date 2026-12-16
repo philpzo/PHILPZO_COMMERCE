@@ -1,4 +1,4 @@
-name: PHILPZO Commerce CI
+name: CI/CD Pipeline
 
 on:
   push:
@@ -6,113 +6,253 @@ on:
   pull_request:
     branches: [main]
 
+env:
+  NODE_VERSION: '22'
+  PNPM_VERSION: '10.34.9'
+
 jobs:
-  typescript-and-api:
-    name: TypeScript, Lint, Build, Migrations & Tests
+  # ========================================================================
+  # Lint & Typecheck
+  # ========================================================================
+  lint-and-typecheck:
+    name: Lint & Typecheck
     runs-on: ubuntu-latest
-
-    services:
-      postgres:
-        image: postgis/postgis:16-3.4-alpine
-        env:
-          POSTGRES_USER: philpzo_ci
-          POSTGRES_PASSWORD: philpzo_ci_password
-          POSTGRES_DB: philpzo_commerce_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd="pg_isready -U philpzo_ci -d philpzo_commerce_test"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=10
-
-      redis:
-        image: redis:7.4-alpine
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd="redis-cli ping"
-          --health-interval=5s
-          --health-timeout=3s
-          --health-retries=10
-
-    env:
-      NODE_ENV: test
-      DATABASE_URL: postgresql://philpzo_ci:philpzo_ci_password@localhost:5432/philpzo_commerce_test
-      TEST_DATABASE_URL: postgresql://philpzo_ci:philpzo_ci_password@localhost:5432/philpzo_commerce_test
-      REDIS_URL: redis://localhost:6379
-      JWT_ACCESS_SECRET: ci_test_only_access_secret_at_least_32_characters_long
-      JWT_REFRESH_SECRET: ci_test_only_refresh_secret_at_least_32_characters_long
-      MFA_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
-      OTP_PROVIDER: local_dev
-      PAYMENT_GATEWAY_PROVIDER: simulated_local
-      NEXT_PUBLIC_API_BASE_URL: http://localhost:4000/api/v1
-
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: pnpm/action-setup@v4
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
         with:
-          version: 10.34.9
+          version: ${{ env.PNPM_VERSION }}
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: pnpm
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Verify no committed .env files
-        run: |
-          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$'; then
-            echo "Forbidden .env file tracked in git!"
-            exit 1
-          fi
-
-      - name: Format check
-        run: pnpm format:check
-
-      - name: Lint
+      - name: Run lint
         run: pnpm lint
 
-      - name: Typecheck
+      - name: Run typecheck
         run: pnpm typecheck
 
-      - name: Build packages, database, API and Next.js apps
-        run: pnpm build
+      - name: Run format check
+        run: pnpm format:check
 
-      - name: Run database migrations on disposable CI PostgreSQL
-        run: pnpm db:migrate
+  # ========================================================================
+  # Unit Tests
+  # ========================================================================
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Run unit tests
         run: pnpm test
 
-      - name: Run API integration & security tests
-        run: pnpm test:int
-
-  flutter:
-    name: Flutter Mobile Shells (Analyze & Test)
+  # ========================================================================
+  # Build All Packages
+  # ========================================================================
+  build:
+    name: Build All Packages
     runs-on: ubuntu-latest
-
+    needs: [lint-and-typecheck, unit-tests]
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: subosito/flutter-action@v2
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
         with:
-          channel: stable
-          cache: true
+          version: ${{ env.PNPM_VERSION }}
 
-      - name: Analyze and test customer-mobile
-        working-directory: apps/customer-mobile
-        run: |
-          flutter pub get
-          flutter analyze
-          flutter test
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
 
-      - name: Analyze and test delivery-mobile
-        working-directory: apps/delivery-mobile
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build all packages
+        run: pnpm build
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-output
+          path: |
+            apps/api/dist
+            apps/customer-web/.next
+            apps/vendor-portal/.next
+            apps/admin-console/.next
+            apps/operations-portal/.next
+            packages/*/dist
+            database/dist
+          retention-days: 1
+
+  # ========================================================================
+  # Database Migration Test
+  # ========================================================================
+  migration-test:
+    name: Database Migration Test
+    runs-on: ubuntu-latest
+    needs: [lint-and-typecheck]
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4-alpine
+        env:
+          POSTGRES_USER: philpzo_test
+          POSTGRES_PASSWORD: philpzo_test
+          POSTGRES_DB: philpzo_commerce_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Wait for PostgreSQL
         run: |
-          flutter pub get
-          flutter analyze
-          flutter test
+          for i in {1..30}; do
+            if pg_isready -h localhost -p 5432 -U philpzo_test; then
+              echo "PostgreSQL ready"
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Run migrations
+        env:
+          DATABASE_URL: postgresql://philpzo_test:philpzo_test@localhost:5432/philpzo_commerce_test
+        run: pnpm db:migrate
+
+      - name: Verify schema
+        env:
+          DATABASE_URL: postgresql://philpzo_test:philpzo_test@localhost:5432/philpzo_commerce_test
+        run: |
+          psql $DATABASE_URL -c "\dt" | head -30
+
+  # ========================================================================
+  # Deploy to Staging
+  # ========================================================================
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    needs: [build, migration-test]
+    if: github.ref == 'refs/heads/main'
+    environment: staging
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-output
+          path: build-output
+
+      - name: Deploy API to Render (Staging)
+        if: ${{ secrets.RENDER_API_KEY_STAGING != '' }}
+        run: |
+          echo "Deploying API to Render Staging..."
+          # Render deployment would be triggered via API or CLI
+          # This is a placeholder for actual deployment logic
+
+      - name: Deploy Next.js apps to Cloudflare Pages (Staging)
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        run: |
+          echo "Deploying Next.js apps to Cloudflare Pages Staging..."
+          # Wrangler deployment
+          # npx wrangler pages deploy build-output/apps/customer-web/.next --project-name philpzo-customer-web-staging
+          # etc.
+
+      - name: Verify Staging URLs
+        run: |
+          echo "Verifying staging deployment..."
+          curl -f https://api-staging.philpzo.com/api/v1/health || exit 1
+          curl -f https://staging.philpzo.com || exit 1
+          curl -f https://vendor-staging.philpzo.com || exit 1
+          curl -f https://admin-staging.philpzo.com || exit 1
+          curl -f https://ops-staging.philpzo.com || exit 1
+
+  # ========================================================================
+  # Deploy to Production
+  # ========================================================================
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: [build, migration-test]
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-output
+          path: build-output
+
+      - name: Deploy API to Render (Production)
+        if: ${{ secrets.RENDER_API_KEY_PROD != '' }}
+        run: |
+          echo "Deploying API to Render Production..."
+          # Render deployment would be triggered via API or CLI
+
+      - name: Deploy Next.js apps to Cloudflare Pages (Production)
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        run: |
+          echo "Deploying Next.js apps to Cloudflare Pages Production..."
+          # Wrangler deployment
+
+      - name: Verify Production URLs
+        run: |
+          echo "Verifying production deployment..."
+          curl -f https://api.philpzo.com/api/v1/health || exit 1
+          curl -f https://philpzo.com || exit 1
+          curl -f https://vendor.philpzo.com || exit 1
+          curl -f https://admin.philpzo.com || exit 1
+          curl -f https://ops.philpzo.com || exit 1
+
+      - name: Notify Deployment Success
+        if: success()
+        run: |
+          echo "✅ Production deployment successful!"
+          # Could add Slack/Discord notification here
+

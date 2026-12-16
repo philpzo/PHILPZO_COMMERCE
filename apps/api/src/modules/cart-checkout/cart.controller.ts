@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -27,6 +28,7 @@ import { ZodValidationPipe } from '../../common/zod-validation.pipe';
 import { AuthGuard } from '../identity/guards/auth.guard';
 import { RealmGuard } from '../identity/guards/realm.guard';
 import { PolicyGuard } from '../identity/guards/policy.guard';
+import { RequirePermissions } from '../identity/guards/decorators';
 import { CartService, type CartRequestMeta } from './cart.service';
 import type { RequestWithPrincipal } from '../identity/identity.types';
 

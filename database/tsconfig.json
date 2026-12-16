@@ -4,5 +4,6 @@
     "outDir": "./dist",
     "rootDir": "."
   },
-  "include": ["src", "drizzle", "seeds"]
+  "include": ["src"],
+  "exclude": ["drizzle_OFF2", "seeds", "node_modules", "dist", "sql", "drizzle_hidden2", "drizzle_temp2"]
 }
